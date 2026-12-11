@@ -1,0 +1,158 @@
+{
+  "combined": {
+    "distinct_nonempty_keys": 530170,
+    "near_duplicate_candidates": {
+      "cross_source": 30,
+      "pairs": 11560,
+      "within_uzedsa": 9715,
+      "within_uzum": 1820
+    },
+    "rows_with_shared_key": {
+      "uzedsa": 258,
+      "uzum": 35542
+    },
+    "shared_keys": 238
+  },
+  "uzedsa": {
+    "chars_nonempty": {
+      "p100": 9683,
+      "p50": 50,
+      "p90": 145,
+      "p99": 427
+    },
+    "conflicting_mapped_groups": 2058,
+    "conflicting_source_label_groups": 2058,
+    "distinct_keys_nonempty": 295354,
+    "distinct_original_nonempty": 304364,
+    "domains_by_label": {
+      "edu": {
+        "MIX": 206,
+        "NEG": 2121,
+        "NEU": 1865,
+        "POS": 2971
+      },
+      "general": {
+        "MIX": 1590,
+        "NEG": 34252,
+        "NEU": 69572,
+        "POS": 93024
+      },
+      "marketing": {
+        "MIX": 76,
+        "NEG": 1057,
+        "NEU": 1035,
+        "POS": 2839
+      },
+      "med": {
+        "MIX": 240,
+        "NEG": 2166,
+        "NEU": 1600,
+        "POS": 3449
+      },
+      "news": {
+        "MIX": 544,
+        "NEG": 11430,
+        "NEU": 9069,
+        "POS": 7815
+      },
+      "personal": {
+        "MIX": 702,
+        "NEG": 10222,
+        "NEU": 8747,
+        "POS": 14400
+      },
+      "service": {
+        "MIX": 237,
+        "NEG": 1966,
+        "NEU": 1600,
+        "POS": 2108
+      },
+      "tech": {
+        "MIX": 311,
+        "NEG": 2775,
+        "NEU": 2782,
+        "POS": 5088
+      },
+      "transport": {
+        "MIX": 102,
+        "NEG": 1608,
+        "NEU": 2112,
+        "POS": 2683
+      }
+    },
+    "extra_key_duplicates": 9010,
+    "extra_original_duplicates": 0,
+    "quality_flags": {
+      "empty_or_whitespace": 0,
+      "no_letters_or_digits": 40,
+      "null_text": 0,
+      "one_to_three_chars": 25,
+      "pii_pattern_email_or_uz_phone": 53,
+      "replacement_char": 0
+    },
+    "rows": 304364,
+    "rows_in_conflicting_mapped_groups": 4116,
+    "rows_in_conflicting_source_groups": 4116,
+    "scripts_nonempty": {
+      "cyrillic": 144144,
+      "latin": 156881,
+      "mixed": 2875,
+      "undetermined": 464
+    },
+    "sha256": "9bb5417b00c4e23af21014ff02d9f55d1d7e796fee7fa2dbe7222100c4ebacfb",
+    "source_labels": {
+      "MIX": 4008,
+      "NEG": 67597,
+      "NEU": 98382,
+      "POS": 134377
+    }
+  },
+  "uzum": {
+    "chars_nonempty": {
+      "p100": 2824,
+      "p50": 26,
+      "p90": 88,
+      "p99": 213
+    },
+    "conflicting_mapped_groups": 1139,
+    "conflicting_source_label_groups": 3227,
+    "distinct_keys_nonempty": 235054,
+    "distinct_original_nonempty": 235054,
+    "domains_by_label": {
+      "e-commerce": {
+        "excellent": 252538,
+        "fair": 15801,
+        "good": 18337,
+        "poor": 12927,
+        "very poor": 52548
+      }
+    },
+    "extra_key_duplicates": 117097,
+    "extra_original_duplicates": 117097,
+    "quality_flags": {
+      "empty_or_whitespace": 0,
+      "no_letters_or_digits": 1368,
+      "null_text": 0,
+      "one_to_three_chars": 17203,
+      "pii_pattern_email_or_uz_phone": 0,
+      "replacement_char": 0
+    },
+    "rows": 352151,
+    "rows_in_conflicting_mapped_groups": 79363,
+    "rows_in_conflicting_source_groups": 99639,
+    "scripts_nonempty": {
+      "cyrillic": 1,
+      "latin": 348590,
+      "mixed": 1159,
+      "undetermined": 2401
+    },
+    "sha256": "1d00e65f39c23f937bd78c289e97d2b854163438b5b7b71c4c0da9f7f09e1da9",
+    "source_labels": {
+      "excellent": 252538,
+      "fair": 15801,
+      "good": 18337,
+      "poor": 12927,
+      "very poor": 52548
+    }
+  }
+}

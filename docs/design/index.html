@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Datasetlar · Uzbek Sentiment Intelligence</title>
+    <link rel="stylesheet" href="wireframes.css" />
+    <script defer src="wireframes.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Kontentga o‘tish</a>
+    <aside id="sidebar">
+      <a class="brand" href="#datasets"
+        ><span class="mark" aria-hidden="true"
+          ><i></i><i></i><i></i><i></i></span
+        ><span>Uzbek Sentiment<br /><b>Intelligence</b></span></a
+      >
+      <div class="work">Tadqiqot maydoni</div>
+      <nav aria-label="Ish maydoni">
+        <a href="#overview">Umumiy ko‘rinish</a
+        ><a href="#analyzer">Matn tahlili</a><a href="#batch">Fayl tahlili</a>
+        <a href="#datasets">Datasetlar</a><a href="#analytics">Analitika</a
+        ><a href="#reports">Hisobotlar</a> <a href="#models">Model Lab</a
+        ><a href="#settings">Sozlamalar</a>
+      </nav>
+      <div class="nav-bottom">
+        <a href="#landing">Mahsulot sahifasi ↗</a
+        ><a href="#auth">Kirish oynasi ↗</a>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header>
+        <button id="menu" aria-controls="sidebar" aria-expanded="false">
+          Menyu
+        </button>
+        <div class="crumb">
+          Tadqiqot <span>/</span> <b id="breadcrumb">Datasetlar</b>
+        </div>
+        <div class="header-actions">
+          <span class="prototype">Interfeys maketi</span
+          ><button id="theme" aria-label="Tungi ko‘rinish" aria-pressed="false">
+            Tungi rejim
+          </button>
+        </div>
+      </header>
+      <main id="content" tabindex="-1">
+        <section id="datasets">
+          <div class="heading">
+            <h1>Datasetlar</h1>
+            <p>O‘zbekcha sentiment korpusining manbalari va sifat auditi.</p>
+          </div>
+          <div class="stats">
+            <article class="hero">
+              <div class="hero-label">Korpus hajmi</div>
+              <strong>656 515</strong><span>ikkita manbadagi yozuvlar</span>
+              <div class="splitbar" aria-hidden="true"><i></i></div>
+              <div class="legend">
+                <span>UzEDSA &nbsp;46,4%</span><span>Uzum &nbsp;53,6%</span>
+              </div>
+            </article>
+            <article class="metric">
+              <span class="cap">Noyob matn kalitlari</span
+              ><strong>530 170</strong
+              ><small>Ikkala korpusda normalizatsiyadan keyin</small>
+            </article>
+            <article class="metric">
+              <span class="cap">Umumiy kalitlar</span><strong>238</strong
+              ><small>Har ikki manbada uchraydigan kalitlar</small>
+            </article>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Manbalar reyestri</h2>
+              <span>2 ta manba</span>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dataset</th>
+                    <th>Yozuvlar</th>
+                    <th>Belgi turi</th>
+                    <th>Litsenziya¹</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>UzEDSA<small>uznlp-uz</small></th>
+                    <td>304 364</td>
+                    <td>Sentiment polarity</td>
+                    <td>CC BY 4.0</td>
+                  </tr>
+                  <tr>
+                    <th>Uzum Market<small>risqaliyevds</small></th>
+                    <td>352 151</td>
+                    <td>Mahsulot reytingi</td>
+                    <td>MIT</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note">
+              ¹ Manba kartasidagi litsenziya. Uzum sharhlarini qayta tarqatish
+              huquqi ochiq masala.
+            </p>
+          </article>
+          <div class="pair">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Label taqsimoti</h2>
+                <label class="visually-hidden" for="source">Manba</label
+                ><select id="source">
+                  <option value="uzedsa">UzEDSA</option>
+                  <option value="uzum">Uzum</option>
+                </select>
+              </div>
+              <div id="distribution" aria-live="polite"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><h2>Audit qarorlari</h2></div>
+              <div class="decision">
+                <b>MIX alohida saqlanadi</b>
+                <p>
+                  Ijobiy va salbiy fikr birga kelgan 4 008 yozuv uch klassli
+                  treningdan chiqariladi.
+                </p>
+              </div>
+              <div class="decision">
+                <b>Fair inson tekshiruviga o‘tadi</b>
+                <p>
+                  15 801 o‘rtacha reytingli sharhning matni bo‘yicha label
+                  belgilanadi.
+                </p>
+              </div>
+              <a class="textlink" href="../audit/DATA_QUALITY.md"
+                >Sifat hisobotini ochish ↗</a
+              >
+            </article>
+          </div>
+        </section>
+        <section id="overview" hidden>
+          <div class="heading">
+            <h1>Umumiy ko‘rinish</h1>
+            <p>Workspace bo‘yicha tahlil natijalari.</p>
+          </div>
+          <div class="filters">
+            <label
+              >Davr<select>
+                <option>Oxirgi 7 kun</option>
+                <option>Oxirgi 30 kun</option>
+                <option>Oxirgi 90 kun</option>
+              </select></label
+            >
+          </div>
+          <article class="panel empty">
+            <h2>Hali tahlil bajarilmagan</h2>
+            <p>
+              Birinchi natijadan so‘ng sentiment ulushlari, trend va so‘nggi
+              bashoratlar shu yerda ko‘rinadi.
+            </p>
+            <a class="action" href="#analyzer">Matn kiritish</a>
+          </article>
+        </section>
+        <section id="analyzer" hidden>
+          <div class="heading">
+            <h1>Matn tahlili</h1>
+            <p>Bitta izohning sentimentini tekshirish.</p>
+          </div>
+          <div class="pair">
+            <article class="panel">
+              <label for="review">O‘zbekcha izoh</label
+              ><textarea
+                id="review"
+                maxlength="5000"
+                placeholder="Izoh matnini kiriting"
+              ></textarea>
+              <div class="row">
+                <span id="count">0 / 5 000</span
+                ><button id="clear">Tozalash</button>
+              </div>
+            </article>
+            <article class="panel">
+              <h2>Tahlil natijasi</h2>
+              <p>
+                Model ulanmagan. Ishchi versiyada bu panel sentiment, uchta
+                ehtimollik, model versiyasi va tahlil vaqtini ko‘rsatadi.
+              </p>
+              <a class="textlink" href="#models">Model Lab →</a>
+            </article>
+          </div>
+        </section>
+        <section id="batch" hidden>
+          <div class="heading">
+            <h1>Fayl tahlili</h1>
+            <p>
+              CSV yoki XLSX fayldagi sharhlarni bitta jarayonda tahlil qilish.
+            </p>
+          </div>
+          <div class="pair">
+            <article class="panel">
+              <h2>Fayl tanlash</h2>
+              <p>
+                10 MB va 50 000 qatorgacha. Maket faqat fayl nomini ko‘rsatadi.
+              </p>
+              <label class="drop"
+                >Lokal fayl<input type="file" accept=".csv,.xlsx" id="file"
+              /></label>
+            </article>
+            <article class="panel">
+              <h2>Jarayon</h2>
+              <ol class="steps">
+                <li>Fayl va ustunlarni tekshirish</li>
+                <li>Matn ustunini tanlash</li>
+                <li>Navbat va qatorlar bo‘yicha progress</li>
+                <li>Natijalarni CSV yoki XLSX olish</li>
+              </ol>
+            </article>
+          </div>
+        </section>
+        <section id="analytics" hidden>
+          <div class="heading">
+            <h1>Analitika</h1>
+            <p>Manba va domen kesimidagi taqsimotlar.</p>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>UzEDSA domenlari</h2>
+              <span>Manba annotatsiyasi</span>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Domen</th>
+                    <th>Yozuvlar</th>
+                    <th>Ulush</th>
+                  </tr>
+                </thead>
+                <tbody id="domainRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+        <section id="reports" hidden>
+          <div class="heading">
+            <h1>Hisobotlar</h1>
+            <p>Tadqiqot maydonida tayyorlangan hujjatlar.</p>
+          </div>
+          <article class="panel">
+            <div class="panel-head"><h2>Audit hisobotlari</h2></div>
+            <div class="decision">
+              <b>Korpus sifati</b>
+              <p>
+                Label, yozuv, konflikt va takrorlar bo‘yicha hisob-kitoblar.
+              </p>
+              <a
+                class="textlink"
+                href="../../ml/reports/corpus-profile.json"
+                >JSON hisobotini ochish →</a
+              >
+            </div>
+            <div class="decision">
+              <b>Fitrat va tokenizer</b>
+              <p>Lotin, kirill va apostrof sinovlari.</p>
+              <a
+                class="textlink"
+                href="../../ml/reports/tokenizer-probe.json"
+                >JSON hisobotini ochish →</a
+              >
+            </div>
+          </article>
+        </section>
+        <section id="models" hidden>
+          <div class="heading">
+            <h1>Model Lab</h1>
+            <p>Bir xil test protokoli bo‘yicha rejalashtirilgan tajribalar.</p>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Eksperimentlar</h2>
+              <span>Trening oldidan</span>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nomzod</th>
+                    <th>Experiment</th>
+                    <th>Macro F1</th>
+                  </tr>
+                </thead>
+                <tbody id="experiments"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+        <section id="settings" hidden>
+          <div class="heading">
+            <h1>Sozlamalar</h1>
+            <p>Profil, workspace va ko‘rinish.</p>
+          </div>
+          <div class="pair">
+            <article class="panel">
+              <h2>Ish maydoni</h2>
+              <dl>
+                <dt>Workspace</dt>
+                <dd>Tadqiqot</dd>
+                <dt>Interfeys tili</dt>
+                <dd>O‘zbekcha</dd>
+                <dt>Ko‘rib chiqish rejimi</dt>
+                <dd>Lokal maket</dd>
+              </dl>
+            </article>
+            <article class="panel">
+              <h2>Ko‘rinish</h2>
+              <p>Yorug‘ yoki tungi palitrani tanlang.</p>
+              <button id="settingsTheme">Rejimni almashtirish</button>
+            </article>
+          </div>
+        </section>
+        <section id="landing" hidden>
+          <div class="landing">
+            <p class="eyebrow">Uzbek Sentiment Intelligence</p>
+            <h1 lang="en">Understand What People Think. In Uzbek.</h1>
+            <p>
+              O‘zbek tilidagi mijoz fikrlarini tahlil qiling, tendensiyalarni
+              kuzating va qarorlarni ma’lumotlarga tayangan holda qabul qiling.
+            </p>
+            <a class="action" href="#analyzer">Matn tahlilini ochish</a>
+            <a class="textlink" href="#datasets">Korpusni ko‘rish →</a>
+          </div>
+          <article class="panel">
+            <h2>Matndan hisobotgacha</h2>
+            <ol class="steps">
+              <li>Izoh kiriting yoki fayl tanlang.</li>
+              <li>Sentiment va ishonch darajasini ko‘ring.</li>
+              <li>Domenlar bo‘yicha natijalarni solishtiring.</li>
+            </ol>
+          </article>
+        </section>
+        <section id="auth" hidden>
+          <div class="heading">
+            <h1>Hisobga kirish</h1>
+            <p>Autentifikatsiya shaklining maketi.</p>
+          </div>
+          <article class="panel auth-form">
+            <label
+              >Shakl<select id="authmode">
+                <option>Kirish</option>
+                <option>Ro‘yxatdan o‘tish</option>
+              </select></label
+            ><label
+              >Email<input
+                type="email"
+                disabled
+                placeholder="ism@misol.uz" /></label
+            ><label
+              >Parol<input
+                type="password"
+                disabled
+                placeholder="••••••••" /></label
+            ><label id="confirm" hidden
+              >Parolni tasdiqlash<input type="password" disabled /></label
+            ><a class="action" href="#overview">Workspace maketini ochish</a>
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

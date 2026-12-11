@@ -1,0 +1,18 @@
+{
+  "uzedsa": {
+    "repo": "datasets/uznlp-uz/UzEDSA",
+    "revision": "125e5baf148957ea78fe66a66ef4e83a91f6654b",
+    "file": "UzEDSA_dataset.tsv",
+    "bytes": 43461525,
+    "sha256": "9bb5417b00c4e23af21014ff02d9f55d1d7e796fee7fa2dbe7222100c4ebacfb",
+    "license": "CC-BY-4.0"
+  },
+  "uzum": {
+    "repo": "datasets/risqaliyevds/uzbek-sentiment-analysis",
+    "revision": "fedc41d40ece1062e9ad026a35a065fb07ef08ba",
+    "file": "data/train-00000-of-00001.parquet",
+    "bytes": 10181120,
+    "sha256": "1d00e65f39c23f937bd78c289e97d2b854163438b5b7b71c4c0da9f7f09e1da9",
+    "license": "MIT (dataset card)"
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "tokenizer_revision": "e9961825524fe3dfc2b7e73612a4f6c3b1cf0251",
+  "fitrat": "0.1.0",
+  "tokenizers": "0.23.3",
+  "checks": {
+    "cyrillic_matches_latin": true,
+    "all_apostrophes_agree": true,
+    "case_distinguished": true,
+    "mixed_and_russian_preserved": true,
+    "negation_punctuation_emoji_preserved": true
+  },
+  "examples": {
+    "latin": {
+      "original": "Mahsulot sifati zo‘r!",
+      "script": "latin",
+      "fitrat_label": "__label__uz_lat",
+      "prepared": "Mahsulot sifati zo‘r!",
+      "fitrat_words": [
+        "Mahsulot",
+        "sifati",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        7059,
+        6045,
+        4177,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        7059,
+        6045,
+        4177,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "cyrillic": {
+      "original": "Маҳсулот сифати зўр!",
+      "script": "cyrillic",
+      "fitrat_label": "__label__uz_cyr",
+      "prepared": "Mahsulot sifati zo‘r!",
+      "fitrat_words": [
+        "Mahsulot",
+        "sifati",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16280,
+        16121,
+        1452,
+        11685,
+        12887,
+        19521,
+        18598,
+        1809,
+        6350,
+        2614,
+        861,
+        5
+      ],
+      "prepared_ids": [
+        7059,
+        6045,
+        4177,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "mixed": {
+      "original": "Качество juda yaxshi",
+      "script": "mixed",
+      "fitrat_label": "__label__oth",
+      "prepared": "Качество juda yaxshi",
+      "fitrat_words": [
+        "Качество",
+        "juda",
+        "yaxshi"
+      ],
+      "raw_ids": [
+        15165,
+        534,
+        1849,
+        1576,
+        7312,
+        18940,
+        1062,
+        865
+      ],
+      "prepared_ids": [
+        15165,
+        534,
+        1849,
+        1576,
+        7312,
+        18940,
+        1062,
+        865
+      ]
+    },
+    "russian": {
+      "original": "Плохое качество, не советую.",
+      "script": "cyrillic",
+      "fitrat_label": "__label__rus",
+      "prepared": "Плохое качество, не советую.",
+      "fitrat_words": [
+        "Плохое",
+        "качество",
+        ",",
+        "не",
+        "советую",
+        "."
+      ],
+      "raw_ids": [
+        4251,
+        16118,
+        4662,
+        930,
+        1576,
+        18503,
+        1849,
+        1576,
+        7312,
+        18940,
+        16,
+        3176,
+        1576,
+        3890,
+        7018,
+        19082,
+        1465,
+        5321,
+        18
+      ],
+      "prepared_ids": [
+        4251,
+        16118,
+        4662,
+        930,
+        1576,
+        18503,
+        1849,
+        1576,
+        7312,
+        18940,
+        16,
+        3176,
+        1576,
+        3890,
+        7018,
+        19082,
+        1465,
+        5321,
+        18
+      ]
+    },
+    "emoji": {
+      "original": "😍!!!",
+      "script": "undetermined",
+      "fitrat_label": "__label__oth",
+      "prepared": "😍!!!",
+      "fitrat_words": [
+        "😍",
+        "!",
+        "!",
+        "!"
+      ],
+      "raw_ids": [
+        3656,
+        251,
+        240,
+        10034
+      ],
+      "prepared_ids": [
+        3656,
+        251,
+        240,
+        10034
+      ]
+    },
+    "negation": {
+      "original": "Yo‘q, yaxshi emas!!! 😕",
+      "script": "latin",
+      "fitrat_label": "__label__uz_lat",
+      "prepared": "Yo‘q, yaxshi emas!!! 😕",
+      "fitrat_words": [
+        "Yo‘q",
+        ",",
+        "yaxshi",
+        "emas",
+        "!",
+        "!",
+        "!",
+        "😕"
+      ],
+      "raw_ids": [
+        2819,
+        264,
+        85,
+        16,
+        865,
+        764,
+        10034,
+        28399,
+        251,
+        248
+      ],
+      "prepared_ids": [
+        2819,
+        264,
+        85,
+        16,
+        865,
+        764,
+        10034,
+        28399,
+        251,
+        248
+      ]
+    },
+    "uppercase": {
+      "original": "GAZ",
+      "script": "latin",
+      "fitrat_label": "__label__uz_lat",
+      "prepared": "GAZ",
+      "fitrat_words": [
+        "GAZ"
+      ],
+      "raw_ids": [
+        4267,
+        62
+      ],
+      "prepared_ids": [
+        4267,
+        62
+      ]
+    },
+    "lowercase": {
+      "original": "gaz",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "gaz",
+      "fitrat_words": [
+        "gaz"
+      ],
+      "raw_ids": [
+        8981
+      ],
+      "prepared_ids": [
+        8981
+      ]
+    },
+    "apostrophe_U+0027": {
+      "original": "Judayam zo'r!",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "apostrophe_U+2018": {
+      "original": "Judayam zo‘r!",
+      "script": "latin",
+      "fitrat_label": "__label__uz_lat",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "apostrophe_U+2019": {
+      "original": "Judayam zo’r!",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "apostrophe_U+02BB": {
+      "original": "Judayam zoʻr!",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "apostrophe_U+02BC": {
+      "original": "Judayam zoʼr!",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        322,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "apostrophe_U+0060": {
+      "original": "Judayam zo`r!",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    },
+    "apostrophe_U+00B4": {
+      "original": "Judayam zo´r!",
+      "script": "latin",
+      "fitrat_label": "__label__oth",
+      "prepared": "Judayam zo‘r!",
+      "fitrat_words": [
+        "Judayam",
+        "zo‘r",
+        "!"
+      ],
+      "raw_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ],
+      "prepared_ids": [
+        16902,
+        3425,
+        1462,
+        264,
+        86,
+        5
+      ]
+    }
+  }
+}

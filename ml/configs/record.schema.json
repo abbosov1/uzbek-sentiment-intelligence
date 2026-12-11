@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Uzbek Sentiment Intelligence · v001 corpus record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "source",
+    "source_revision",
+    "source_row_id",
+    "text_original",
+    "text_normalized",
+    "source_label",
+    "sentiment_label",
+    "domain",
+    "language",
+    "script",
+    "labeling_method",
+    "label_confidence",
+    "group_id",
+    "is_duplicate",
+    "review_status",
+    "split",
+    "license",
+    "created_at"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "enum": [
+        "uzedsa",
+        "uzum"
+      ]
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "source_row_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text_original": {
+      "type": "string"
+    },
+    "text_normalized": {
+      "type": "string"
+    },
+    "source_label": {
+      "type": "string"
+    },
+    "sentiment_label": {
+      "enum": [
+        "POS",
+        "NEG",
+        "NEU",
+        "MIX",
+        null
+      ]
+    },
+    "domain": {
+      "enum": [
+        "general",
+        "personal",
+        "news",
+        "tech",
+        "med",
+        "edu",
+        "transport",
+        "service",
+        "marketing",
+        "e-commerce"
+      ]
+    },
+    "language": {
+      "enum": [
+        "uz",
+        "ru",
+        "mixed",
+        "other",
+        "unknown"
+      ]
+    },
+    "script": {
+      "enum": [
+        "latin",
+        "cyrillic",
+        "mixed",
+        "undetermined"
+      ]
+    },
+    "labeling_method": {
+      "enum": [
+        "existing",
+        "rating",
+        "human"
+      ]
+    },
+    "label_confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "group_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "is_duplicate": {
+      "type": "boolean"
+    },
+    "review_status": {
+      "enum": [
+        "pending",
+        "eligible",
+        "excluded"
+      ]
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test",
+        null
+      ]
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "const": "uzum"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source_label": {
+            "enum": [
+              "excellent",
+              "good",
+              "fair",
+              "poor",
+              "very poor"
+            ]
+          },
+          "domain": {
+            "const": "e-commerce"
+          },
+          "labeling_method": {
+            "enum": [
+              "rating",
+              "human"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "source_label": {
+            "enum": [
+              "POS",
+              "NEG",
+              "NEU",
+              "MIX"
+            ]
+          },
+          "domain": {
+            "not": {
+              "const": "e-commerce"
+            }
+          },
+          "labeling_method": {
+            "enum": [
+              "existing",
+              "human"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_label": {
+            "const": "fair"
+          },
+          "labeling_method": {
+            "const": "rating"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sentiment_label": {
+            "type": "null"
+          },
+          "review_status": {
+            "enum": [
+              "pending",
+              "excluded"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "labeling_method": {
+            "const": "rating"
+          },
+          "source_label": {
+            "enum": [
+              "good",
+              "excellent"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sentiment_label": {
+            "const": "POS"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "labeling_method": {
+            "const": "rating"
+          },
+          "source_label": {
+            "enum": [
+              "poor",
+              "very poor"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sentiment_label": {
+            "const": "NEG"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sentiment_label": {
+            "const": "MIX"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "review_status": {
+            "enum": [
+              "pending",
+              "excluded"
+            ]
+          },
+          "split": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "const": "eligible"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sentiment_label": {
+            "enum": [
+              "POS",
+              "NEG",
+              "NEU"
+            ]
+          },
+          "is_duplicate": {
+            "const": false
+          },
+          "text_normalized": {
+            "pattern": "\\S"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "split": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "labeling_method": {
+            "const": "existing"
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "source_label": {
+                "const": "POS"
+              },
+              "sentiment_label": {
+                "const": "POS"
+              }
+            }
+          },
+          {
+            "properties": {
+              "source_label": {
+                "const": "NEG"
+              },
+              "sentiment_label": {
+                "const": "NEG"
+              }
+            }
+          },
+          {
+            "properties": {
+              "source_label": {
+                "const": "NEU"
+              },
+              "sentiment_label": {
+                "const": "NEU"
+              }
+            }
+          },
+          {
+            "properties": {
+              "source_label": {
+                "const": "MIX"
+              },
+              "sentiment_label": {
+                "const": "MIX"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

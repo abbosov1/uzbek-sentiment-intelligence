@@ -1,0 +1,10 @@
+{
+  "previous_notebooks_revision": "ed82e07814a2a4881626ef20c20e9a5ca8de5c91",
+  "source_sha256": "1d00e65f39c23f937bd78c289e97d2b854163438b5b7b71c4c0da9f7f09e1da9",
+  "seed": 42,
+  "train_rows": 12800,
+  "test_rows": 3200,
+  "distinct_shared_keys": 239,
+  "test_rows_matching_train_original": 652,
+  "test_rows_matching_train_key": 652
+}

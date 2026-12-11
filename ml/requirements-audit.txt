@@ -1,0 +1,9 @@
+# Validated together on CPython 3.12, Linux x86_64.
+fitrat @ git+https://github.com/tahrirchi/fitrat.git@afb26f6aaf556a7c122b46e80552a26a7863ae70
+fasttext-wheel==0.9.2
+hfstol==1.2.11
+numpy==1.26.4
+pyarrow==20.0.0
+rapidfuzz==3.14.7
+tokenizers==0.23.3
+jsonschema==4.25.1
