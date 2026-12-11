@@ -1,3 +1,11 @@
 # Frontend
 
-Next.js / TypeScript ilovasi uchun dizayn shartnomasi va sahifa oqimlari tayyor. Auth va dashboard route guruhlari master-spetsifikatsiyaning 10-bo‘limida keltirilgan. Birinchi integratsiya Overview → Analyzer → saqlangan prediction oqimini qamrab oladi. Workspace filtrlari, model holati va statistikalar API’dan olinadi. [Wireframe](../docs/design/index.html) · [Dizayn tizimi va accessibility](../docs/DESIGN_SYSTEM.md)
+Next.js App Router, React va TypeScript. Sahifalarda workspace sessiyasi va API amallari bir originda ishlaydi. Build uchun Node 22 va npm kerak.
+
+```bash
+npm ci
+npm run check
+npm run build
+```
+
+Build natijasi `out/` katalogiga yoziladi. Uni API bilan birga ishga tushirish va brauzer sinovlarini bajarish ko‘rsatmalari repository bosh sahifasida. [O‘rnatish](../README.md) · [Demo video](../docs/demo/walkthrough.mp4)

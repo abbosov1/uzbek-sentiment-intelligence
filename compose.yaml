@@ -1,0 +1,69 @@
+name: uzbek-sentiment-intelligence
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sentiment
+      POSTGRES_USER: sentiment
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U sentiment -d sentiment]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]
+    restart: unless-stopped
+    volumes: [queuedata:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  migrate:
+    image: usi-platform:local
+    build:
+      context: .
+      args:
+        WEB_STAGE: ${WEB_STAGE:-web_build}
+    command: [alembic, -c, backend/alembic.ini, upgrade, head]
+    environment: &runtime
+      DATABASE_URL: postgresql+psycopg://sentiment:${POSTGRES_PASSWORD}@postgres/sentiment
+      REDIS_URL: redis://redis:6379/0
+      STATE_DIR: /var/lib/usi
+      OPENBLAS_NUM_THREADS: 1
+      SECURE_COOKIES: ${SECURE_COOKIES:-0}
+    volumes: [objects:/var/lib/usi]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    image: usi-platform:local
+    restart: unless-stopped
+    environment: *runtime
+    ports: ["127.0.0.1:${PORT:-8765}:8000"]
+    volumes: [objects:/var/lib/usi]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 30s
+      timeout: 4s
+      retries: 5
+      start_period: 20s
+  worker:
+    image: usi-platform:local
+    restart: unless-stopped
+    command: [python, -m, backend.app.jobs]
+    environment: *runtime
+    volumes: [objects:/var/lib/usi]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+volumes:
+  pgdata:
+  queuedata:
+  objects:

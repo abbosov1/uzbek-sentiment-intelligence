@@ -137,6 +137,18 @@
       "type": "string",
       "format": "date-time",
       "pattern": "Z$"
+    },
+    "reason": {
+      "enum": [
+        "eligible",
+        "mixed",
+        "duplicate",
+        "label_conflict",
+        "language_review",
+        "pii_review",
+        "insufficient_text",
+        "rating_review"
+      ]
     }
   },
   "allOf": [

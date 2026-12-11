@@ -11,3 +11,8 @@ ml/data/gold/
 ml/artifacts/
 .cache/
 node_modules/
+.runtime/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+.pytest_cache/

@@ -1,0 +1,44 @@
+{
+  "version": "dataset_v001",
+  "source_hashes": {
+    "uzedsa": "9bb5417b00c4e23af21014ff02d9f55d1d7e796fee7fa2dbe7222100c4ebacfb",
+    "uzum": "1d00e65f39c23f937bd78c289e97d2b854163438b5b7b71c4c0da9f7f09e1da9"
+  },
+  "split_counts": {
+    "train": {
+      "POS": 222937,
+      "NEG": 90055,
+      "NEU": 66329
+    },
+    "validation": {
+      "POS": 27549,
+      "NEU": 8294,
+      "NEG": 11037
+    },
+    "test": {
+      "NEU": 7601,
+      "POS": 27250,
+      "NEG": 10631
+    }
+  },
+  "dispositions": {
+    "eligible": 473483,
+    "mixed": 4008,
+    "duplicate": 55948,
+    "label_conflict": 84144,
+    "language_review": 22240,
+    "pii_review": 104,
+    "insufficient_text": 787,
+    "rating_review": 15801
+  },
+  "reserved_for_human_review": 1800,
+  "cross_split_shared_groups": 0,
+  "files": {
+    "blind-review.parquet": "8b5f7c2b8723fe31b5cf535035a79c1b6ed5d564c148f77a56f7bbb0d0233c0f",
+    "cleaned.parquet": "06c6ae9b722177f3e0e554a87d7127b30b78c81f81b7eb029a916bd40add7726",
+    "labeled.parquet": "40ca937f256b1116d2d929e5160ce2f2c3188e1790e557feaf29d9a57cfb7768",
+    "test.parquet": "14ab10e7269719d0a0ad54fde9ffca7fd33c501b7bca2ddbf7e9babc8b232026",
+    "train.parquet": "50f90c71dbc8b4c1c2b77bac168691225c8aa8fbc39b06a6d057fde6c71ae6e5",
+    "validation.parquet": "4ca991dd7fb52dd9080e5762c67988a5985f41fffd0bf63687ae57dbf2388f5e"
+  }
+}

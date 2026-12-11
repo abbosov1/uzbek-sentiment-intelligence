@@ -1,3 +1,9 @@
 # Backend
 
-FastAPI ilovasida auth/workspaces, datasets, inference, batch, analytics, reports va model registry bitta deploy qilinadigan backend ichida joylashadi. Birinchi vertikal kesim session → workspace scope → validation → model → saqlangan prediction → history oqimidir. API va worker bir xil pinned tokenizer, preprocessing va modeldan foydalanadi. PostgreSQL migration, ikki workspace bilan izolatsiya testi va model yuklanish testi birinchi kesimning qabul mezonlariga kiradi. [Arxitektura va endpointlar](../docs/ARCHITECTURE.md)
+FastAPI, SQLAlchemy, Alembic va RQ ishlaydi. Lokal platformani repository ildizidan `sh scripts/start.sh` bilan oching. Interaktiv OpenAPI hujjatlari va tizim sxemasiga quyidan o‘ting. [API](http://127.0.0.1:8765/api/docs) · [Arxitektura](../docs/ARCHITECTURE.md)
+
+Ikki vaqtinchalik hisob bilan integratsiya testini bajarish uchun Python muhitiga httpx va openpyxl o‘rnating. API, worker va bazalar ishga tushgach loyiha ildizidan bajaring.
+
+```bash
+USI_TEST_URL=http://127.0.0.1:8765 python -m unittest discover -s backend/tests -v
+```

@@ -1,0 +1,283 @@
+{
+  "base": [
+    "tahrirchi/tahrirchi-bert-base",
+    "e9961825524fe3dfc2b7e73612a4f6c3b1cf0251"
+  ],
+  "model": "tahrirchi",
+  "train_n": 9000,
+  "epochs": 2,
+  "seed": 42,
+  "batch_size": 16,
+  "trainable_encoder_layers": 3,
+  "max_length": 96,
+  "lr": 4e-05,
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "validation_macro_f1": 0.7158628628849962,
+  "test": {
+    "n": 3000,
+    "accuracy": 0.7743333333333333,
+    "balanced_accuracy": 0.7272538725974304,
+    "macro_f1": 0.7190509858620069,
+    "ece": 0.013833126996672218,
+    "brier": 0.3093117584366093,
+    "confusion": [
+      [
+        448,
+        112,
+        154
+      ],
+      [
+        59,
+        340,
+        85
+      ],
+      [
+        145,
+        122,
+        1535
+      ]
+    ],
+    "class_report": {
+      "NEG": {
+        "precision": 0.6871165644171779,
+        "recall": 0.6274509803921569,
+        "f1-score": 0.6559297218155198,
+        "support": 714.0
+      },
+      "NEU": {
+        "precision": 0.5923344947735192,
+        "recall": 0.7024793388429752,
+        "f1-score": 0.6427221172022685,
+        "support": 484.0
+      },
+      "POS": {
+        "precision": 0.8652762119503946,
+        "recall": 0.8518312985571587,
+        "f1-score": 0.8585011185682326,
+        "support": 1802.0
+      },
+      "accuracy": 0.7743333333333333,
+      "macro avg": {
+        "precision": 0.714909090380364,
+        "recall": 0.7272538725974304,
+        "f1-score": 0.7190509858620069,
+        "support": 3000.0
+      },
+      "weighted avg": {
+        "precision": 0.7788396187996198,
+        "recall": 0.7743333333333333,
+        "f1-score": 0.775476780587378,
+        "support": 3000.0
+      }
+    },
+    "by_source": {
+      "uzedsa": {
+        "n": 1557,
+        "accuracy": 0.674373795761079,
+        "macro_f1": 0.6481425676472116
+      },
+      "uzum": {
+        "n": 1443,
+        "accuracy": 0.8821898821898821,
+        "macro_f1": 0.5641868402479607
+      }
+    },
+    "by_domain": {
+      "e-commerce": {
+        "n": 1443,
+        "accuracy": 0.8821898821898821,
+        "macro_f1": 0.5641868402479607
+      },
+      "edu": {
+        "n": 46,
+        "accuracy": 0.6956521739130435,
+        "macro_f1": 0.6822950271226134
+      },
+      "general": {
+        "n": 1012,
+        "accuracy": 0.6926877470355731,
+        "macro_f1": 0.6428154223731032
+      },
+      "marketing": {
+        "n": 29,
+        "accuracy": 0.6896551724137931,
+        "macro_f1": 0.5691759221170986
+      },
+      "med": {
+        "n": 49,
+        "accuracy": 0.6122448979591837,
+        "macro_f1": 0.5441664424715272
+      },
+      "news": {
+        "n": 144,
+        "accuracy": 0.5763888888888888,
+        "macro_f1": 0.5702429107201533
+      },
+      "personal": {
+        "n": 162,
+        "accuracy": 0.7098765432098766,
+        "macro_f1": 0.6866122337665382
+      },
+      "service": {
+        "n": 36,
+        "accuracy": 0.6388888888888888,
+        "macro_f1": 0.637701291351546
+      },
+      "tech": {
+        "n": 51,
+        "accuracy": 0.5686274509803921,
+        "macro_f1": 0.5712968191229061
+      },
+      "transport": {
+        "n": 28,
+        "accuracy": 0.6071428571428571,
+        "macro_f1": 0.5676767676767677
+      }
+    },
+    "by_script": {
+      "cyrillic": {
+        "n": 749,
+        "accuracy": 0.671562082777036,
+        "macro_f1": 0.6435151595412489
+      },
+      "latin": {
+        "n": 2231,
+        "accuracy": 0.811295383236217,
+        "macro_f1": 0.7410131657144552
+      },
+      "mixed": {
+        "n": 20,
+        "accuracy": 0.5,
+        "macro_f1": 0.4947089947089947
+      }
+    },
+    "examples_of_errors": [
+      {
+        "record_id": "00038c18-ef9e-52e4-8bbc-0dcee3f1545c",
+        "expected": "NEG",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "0004ef61-876b-5551-a6e5-c72d5d1c2047",
+        "expected": "POS",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "0008fbb7-d43b-5c6a-83e5-901cb222610d",
+        "expected": "NEG",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "001b3213-8d87-5edd-b25b-19ffac23b016",
+        "expected": "NEG",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "001ee80e-eaf8-5cbb-bfdf-78f7008c49ac",
+        "expected": "POS",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "0027000e-177f-536f-9455-307a0fb5e4ba",
+        "expected": "POS",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "004108ac-67c4-5519-93b1-cce20ea1635a",
+        "expected": "NEG",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "004c5eaa-9fac-572f-9140-acb80c21cbc1",
+        "expected": "NEG",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "004d7f48-60a6-50ae-928c-eb62e2067796",
+        "expected": "NEG",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "004fcc53-7c9c-5e04-bdea-a7a7f6fe9c94",
+        "expected": "NEU",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "00512ca6-9ccd-5072-a12f-1a6ea89a48c6",
+        "expected": "POS",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "00555dd2-0928-51b7-a518-0e54620b2871",
+        "expected": "POS",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "00590309-0d2e-58bc-8bba-e238fe917a43",
+        "expected": "POS",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "0063e5eb-caca-5cc3-9748-26daefe432e6",
+        "expected": "NEU",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "006eafab-37d8-584c-a1d9-c0c3420b0dcb",
+        "expected": "NEG",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "00724d51-0138-5c97-92d2-1acc8c073e0e",
+        "expected": "POS",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "00754e09-810a-5a9b-b8b7-268d517fdd79",
+        "expected": "POS",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "00808f74-e582-5a20-a153-9af1579ca681",
+        "expected": "NEG",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "00827185-f0c0-5222-8b8f-13353f21ff66",
+        "expected": "POS",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "0087ef10-d1aa-55c9-a295-3df95729d1ba",
+        "expected": "POS",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "00884caf-434c-5f54-93c7-c0b38a4b2ba7",
+        "expected": "NEG",
+        "predicted": "POS"
+      },
+      {
+        "record_id": "00915ef6-f3da-5a79-8b26-2413cfd23b6a",
+        "expected": "NEG",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "00922863-7161-5e96-8383-b58b26c71598",
+        "expected": "POS",
+        "predicted": "NEG"
+      },
+      {
+        "record_id": "0093b266-0a96-549b-a7b1-de1cd6034d61",
+        "expected": "NEG",
+        "predicted": "NEU"
+      },
+      {
+        "record_id": "0096a1d0-3f1a-5383-86bb-72ae96e08c2d",
+        "expected": "NEU",
+        "predicted": "NEG"
+      }
+    ]
+  },
+  "seconds": 75.4
+}

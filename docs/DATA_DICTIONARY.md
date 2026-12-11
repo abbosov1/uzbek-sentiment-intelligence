@@ -1,6 +1,6 @@
 # Korpus shartnomasi · v001
 
-Bu shartnoma Phase 1 da hosil qilinadigan cleaned, labeled va gold yozuvlariga tegishli. Raw fayllar auditning o‘zida ham o‘zgarmaydi. Jadval grain’i — bitta manba snapshotidagi bitta yozuv. Bir xil matnli ikki yozuvda record_id turlicha, group_id esa bir xil bo‘lishi mumkin.
+Bu v001 korpusining yozuv shartnomasi. Amaldagi fayllar, guruhlash algoritmi va baholash to‘plami [dataset kartasida](DATASET_CARD.md) tavsiflangan. Raw fayllar auditning o‘zida ham o‘zgarmaydi. Jadval grain’i — bitta manba snapshotidagi bitta yozuv. Bir xil matnli ikki yozuvda record_id turlicha, group_id esa bir xil bo‘lishi mumkin.
 
 | Maydon | Tip va cheklov | Hosil bo‘lishi |
 |---|---|---|
@@ -17,11 +17,11 @@ Bu shartnoma Phase 1 da hosil qilinadigan cleaned, labeled va gold yozuvlariga t
 | group_id, is_duplicate | string, boolean | Global guruh va uning tanlangan vakilidan tashqari nusxalar. Guruh a’zoligi splitdan oldin belgilanadi. |
 | review_status | pending / eligible / excluded | Konflikt, noaniqlik va PII auditida pending. MIX uchun uch klassli eligibility excluded. |
 | split | train / validation / test yoki null | Eligible vakillarga guruh darajasida. Gold test guruhlari oldindan rezerv qilinadi. |
-| license, created_at | string, UTC timestamp | Source registrydagi litsenziya va ingest vaqti. Sharhning yozilgan sanasi boshqa maydon bo‘lib, manbada mavjud bo‘lgandagina olinadi. |
+| license, created_at | string, UTC timestamp | Manba litsenziyasi va sobit reliz vaqti. Sharhning yozilgan sanasi boshqa maydon bo‘lib, manbada mavjud bo‘lgandagina olinadi. |
 
 JSON Schema required fieldlar, enumlar, fair mapping va split eligibility’ni tekshiradi. Cross-row uniqueness va cross-split group isolation release tekshiruvlarida bajariladi. [Validatsiya sxemasi](../ml/configs/record.schema.json)
 
-## Qarorlar va bajarish tartibi
+## Dastlabki loyiha protokoli
 
 1. **Raw.** Manifestdagi commitga bog‘langan artefaktni vaqtinchalik faylga olish. Hajm va SHA-256 mos bo‘lsa raw/ ichida yakuniy nomga ko‘chirish. Fayl mavjud bo‘lsa checksumni tekshirish.
 2. **Cleaned.** Encoding va parser sxemasini tekshirish. Bo‘sh qatorlarni sabab bilan karantinga o‘tkazish. Asl matnni saqlab, NFC, whitespace va kontekstli apostrof normalizatsiyasini qo‘llash. Model uchun katta-kichik harf, emoji, inkor va takroriy undov saqlanadi. PII flag va redaction sababini alohida yuritish.
@@ -37,4 +37,4 @@ JSON Schema required fieldlar, enumlar, fair mapping va split eligibility’ni t
 - Har bir hosila qator original snapshotdagi manzilga qayta bog‘lanadi. Manba, versiya va qator ID kombinatsiyasi takrorlanmaydi.
 - Uch klass splitida faqat eligible, bo‘sh bo‘lmagan, takror uchun tanlangan vakil va POS/NEG/NEU label bo‘lishi mumkin. Tekshirilmagan fair yoki birorta MIX o‘tsa build to‘xtaydi.
 - Train, validation, test orasida group_id kesishmasi bo‘sh. Yakuniy cross-split near-duplicate qidiruvi va tekshiruv protokoli release bilan saqlanadi.
-- Mustaqil gold natijasi dataset/model versiyasi bilan beriladi. Joriy auditda gold yozuvlar yaratilmagan.
+- Mustaqil gold natijasi dataset/model versiyasi bilan beriladi. Tashqi baholash relizining manbalari va natijasi [hisobotda](../ml/reports/external-evaluation.json).

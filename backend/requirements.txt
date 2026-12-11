@@ -1,0 +1,15 @@
+fastapi>=0.120,<1
+uvicorn>=0.36,<1
+SQLAlchemy>=2.0.40,<2.1
+psycopg[binary]>=3.2,<4
+alembic>=1.16,<2
+redis>=6,<8
+rq>=2.6,<3
+argon2-cffi>=25,<26
+python-multipart>=0.0.20,<1
+openpyxl>=3.1.5,<4
+defusedxml>=0.7,<1
+reportlab>=4.4,<5
+scikit-learn==1.7.2
+numpy==1.26.4
+fitrat @ git+https://github.com/tahrirchi/fitrat.git@afb26f6aaf556a7c122b46e80552a26a7863ae70
