@@ -9,6 +9,7 @@ from sqlalchemy import text
 from backend.app import analysis, auth, datasets
 from backend.app.database import ROOT, Session
 from ml.src.inference import predictor
+from backend.app.request_limits import RequestLimit
 
 
 @asynccontextmanager
@@ -23,17 +24,14 @@ app = FastAPI(
     docs_url="/api/docs",
     lifespan=lifespan,
 )
+app.add_middleware(RequestLimit)
+
 for router in (auth.router, datasets.router, analysis.router):
     app.include_router(router)
 
 
 @app.middleware("http")
 async def headers(request: Request, call_next):
-    raw_size = request.headers.get("content-length", "0")
-    if not raw_size.isascii() or not raw_size.isdecimal() or len(raw_size) > 20:
-        return JSONResponse({"detail": "So‘rov hajmi noto‘g‘ri."}, status_code=400)
-    if request.url.path.startswith("/api/") and int(raw_size) > 11 * 1024**2:
-        return JSONResponse({"detail": "Fayl hajmi 10 MB dan oshdi."}, status_code=413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"

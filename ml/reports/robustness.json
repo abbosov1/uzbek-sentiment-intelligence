@@ -1,12 +1,12 @@
 {
-  "model": "usi-cpu-v001",
+  "model": "usi-cpu-v002",
   "protocol": "30 authored diagnostic inputs, 3 per category; illustrative only",
   "categories": {
     "latin": {
       "n": 3,
       "correct": 3,
       "macro_f1": 1.0,
-      "needs_review": 1,
+      "needs_review": 0,
       "cases": [
         {
           "text": "Oyoq kiyimning tagi bir kunda ajraldi.",
@@ -29,7 +29,7 @@
       "n": 3,
       "correct": 3,
       "macro_f1": 1.0,
-      "needs_review": 1,
+      "needs_review": 0,
       "cases": [
         {
           "text": "Оёқ кийимнинг таги бир кунда ажралди.",
@@ -52,12 +52,12 @@
       "n": 3,
       "correct": 2,
       "macro_f1": 0.5555555555555555,
-      "needs_review": 0,
+      "needs_review": 1,
       "cases": [
         {
           "text": "Koʼnglim qoldi.",
           "expected": "NEG",
-          "predicted": "POS"
+          "predicted": "NEU"
         },
         {
           "text": "Do'kon soat sakkizda ochiladi.",
@@ -75,7 +75,7 @@
       "n": 3,
       "correct": 2,
       "macro_f1": 0.5555555555555555,
-      "needs_review": 0,
+      "needs_review": 1,
       "cases": [
         {
           "text": "umuman yoqmadi brat",
@@ -96,14 +96,14 @@
     },
     "mixed": {
       "n": 3,
-      "correct": 3,
-      "macro_f1": 1.0,
-      "needs_review": 0,
+      "correct": 2,
+      "macro_f1": 0.5555555555555555,
+      "needs_review": 3,
       "cases": [
         {
           "text": "Доставка yana kechikdi.",
           "expected": "NEG",
-          "predicted": "NEG"
+          "predicted": "POS"
         },
         {
           "text": "Заказ qachon keladi?",
@@ -121,7 +121,7 @@
       "n": 3,
       "correct": 3,
       "macro_f1": 1.0,
-      "needs_review": 0,
+      "needs_review": 3,
       "cases": [
         {
           "text": "Yoqmadi",
@@ -144,7 +144,7 @@
       "n": 3,
       "correct": 1,
       "macro_f1": 0.3333333333333333,
-      "needs_review": 0,
+      "needs_review": 3,
       "cases": [
         {
           "text": "Taomni yoqtirmadim.",
@@ -165,8 +165,8 @@
     },
     "sarcasm": {
       "n": 3,
-      "correct": 1,
-      "macro_f1": 0.2222222222222222,
+      "correct": 0,
+      "macro_f1": 0.0,
       "needs_review": 0,
       "cases": [
         {
@@ -182,7 +182,7 @@
         {
           "text": "Nihoyat navbat qisqardi, bundan xursandman.",
           "expected": "POS",
-          "predicted": "POS"
+          "predicted": "NEG"
         }
       ]
     },
@@ -212,8 +212,8 @@
     "typo": {
       "n": 3,
       "correct": 1,
-      "macro_f1": 0.3333333333333333,
-      "needs_review": 1,
+      "macro_f1": 0.2222222222222222,
+      "needs_review": 2,
       "cases": [
         {
           "text": "Bir kunda buzldi.",
@@ -223,7 +223,7 @@
         {
           "text": "Zakaz qacon keladi?",
           "expected": "NEU",
-          "predicted": "NEG"
+          "predicted": "POS"
         },
         {
           "text": "Juda yahshi, mazzali ekan.",
@@ -235,10 +235,10 @@
   },
   "latency": {
     "samples": 150,
-    "p50_ms": 5.555,
-    "p95_ms": 7.368,
+    "p50_ms": 4.545,
+    "p95_ms": 5.341,
     "batch_rows": 300,
-    "batch_rows_per_second": 4396.3,
+    "batch_rows_per_second": 7110.8,
     "protocol": "CPU, warm inference including text preprocessing, excluding HTTP and database",
     "architecture": "x86_64"
   }

@@ -164,7 +164,13 @@ def preview(
 
 @router.delete("/datasets/{id}")
 def remove(id: str, a: Access = Depends(writer), db: Session = Depends(database)):
-    d = scoped(db, Dataset, id, a)
+    d = db.scalar(
+        select(Dataset)
+        .where(Dataset.id == id, Dataset.workspace_id == a.workspace.id)
+        .with_for_update()
+    )
+    if not d:
+        raise HTTPException(404, "Dataset topilmadi.")
     versions = db.scalars(select(Version).where(Version.dataset_id == d.id)).all()
     if db.scalar(
         select(Batch.id)
@@ -197,6 +203,7 @@ def start(
         select(Version)
         .join(Dataset)
         .where(Version.id == data.version_id, Dataset.workspace_id == a.workspace.id)
+        .with_for_update(of=Dataset)
     )
     if not v:
         raise HTTPException(404, "Dataset versiyasi topilmadi.")

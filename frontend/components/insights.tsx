@@ -447,6 +447,7 @@ type Registry = {
   active: {
     version: string;
     family: string;
+    validation_macro_f1: number;
     train_n: number;
     test: Metric;
     threshold: number;
@@ -458,14 +459,14 @@ export function Models() {
   const registry = useLoad(() => api<Registry>("/models"), "models");
   const r = registry.data,
     m = r?.active;
-  const experiments: [string, Experiment][] = [];
+  const experiments: [string, Experiment][] = m ? [[m.version, m]] : [];
   if (r)
     for (const [key, entry] of Object.entries(r.experiments)) {
       if ("test" in entry) experiments.push([key, entry as Experiment]);
       else if (key === "classical-benchmark" || key === "release-comparison")
         Object.entries(entry).forEach(([n, v]) =>
           experiments.push([
-            key === "release-comparison" ? n + " · release" : n,
+            key === "release-comparison" ? n + " · v001" : n,
             v as Experiment,
           ]),
         );

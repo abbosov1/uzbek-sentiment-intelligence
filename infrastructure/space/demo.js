@@ -13,7 +13,8 @@ function request(action, data = {}) {
 }
 w.onmessage = ({ data }) => {
   if ("progress" in data) {
-    $("status").textContent = data.progress + " qator tekshirildi…";
+    $("status").textContent =
+      data.progress + " / " + data.total + " qator tekshirildi…";
     return;
   }
   const task = waiting.get(data.id);
@@ -52,7 +53,12 @@ $("go").onclick = async () => {
     });
     d.append(bars);
     if (r.status === "NEEDS_REVIEW")
-      d.append(element("p", "Inson tekshiruvi tavsiya qilinadi."));
+      d.append(
+        element(
+          "p",
+          r.review_messages?.join(" ") || "Inson tekshiruvi tavsiya qilinadi.",
+        ),
+      );
   } catch (e) {
     $("singleError").textContent = e.message;
   } finally {
@@ -78,13 +84,31 @@ $("file").onchange = async () => {
     $("file").disabled = false;
   }
 };
+$("cancel").onclick = async () => {
+  $("cancel").disabled = true;
+  try {
+    await request("cancel");
+  } catch (e) {
+    $("status").textContent = e.message;
+  }
+};
 $("batch").onclick = async () => {
+  $("cancel").hidden = false;
+  $("cancel").disabled = false;
+  for (const id of ["csv", "xlsx", "column", "go"]) $(id).disabled = true;
   $("batch").disabled = $("file").disabled = true;
   try {
     const d = await request("batch", { column: $("column").value });
     $("status").textContent = Object.entries(d.totals)
       .map(([k, n]) => names[k] + " " + n)
       .join(" · ");
+    if (d.cancelled)
+      $("status").textContent =
+        "To‘xtatildi. " +
+        d.n +
+        " / " +
+        d.total +
+        " qator tayyor. Natijani yuklab olish mumkin.";
     const table = document.createElement("table"),
       head = table.createTHead().insertRow();
     for (const v of ["Qator", "Matn", "Sentiment", "Ishonch"])
@@ -104,7 +128,12 @@ $("batch").onclick = async () => {
   } catch (e) {
     $("status").textContent = e.message;
   } finally {
-    $("batch").disabled = $("file").disabled = false;
+    $("batch").disabled =
+      $("file").disabled =
+      $("column").disabled =
+      $("go").disabled =
+        false;
+    $("cancel").hidden = true;
   }
 };
 for (const fmt of ["csv", "xlsx"])

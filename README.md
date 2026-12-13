@@ -10,7 +10,7 @@ O‘zbekcha mijoz sharhlarini **ijobiy, salbiy va neytral** guruhlarga ajratadig
 
 1. Ommaviy demoda “Xizmatdan umuman mamnun emasman” deb yozing va **Tahlil qilish**ni bosing. Uchta klass ehtimolligi chiqadi.
 2. **Namuna CSV** orqali 12 qatorli faylni oling. Faylni yuklang, **matn** ustunini tanlang va fayl tahlilini boshlang.
-3. Natijani CSV yoki Excel formatida saqlang. Demo brauzeringizda hisoblaydi va kompyuterimiz o‘chiq bo‘lganda ham foydalanish mumkin. [Space sahifasi](https://huggingface.co/spaces/abbosov/uzbek-sentiment-intelligence)
+3. Natijani CSV yoki Excel formatida saqlang. Uzun tahlilni **Bekor qilish** orqali to‘xtatib, tayyor bo‘lgan qatorlarni ham olishingiz mumkin. Demo brauzeringizda hisoblaydi va kompyuterimiz o‘chiq bo‘lganda ham foydalanish mumkin. [Space sahifasi](https://huggingface.co/spaces/abbosov/uzbek-sentiment-intelligence)
 
 ## To‘liq platformani ochish
 
@@ -21,7 +21,7 @@ Loyiha o‘rnatilgan ushbu kompyuterda quyidagi manzilni oching. **Demoni ochish
 | Bitta matn, ishonch, CSV/XLSX import va eksport | Bor | Bor |
 | Login, workspace va owner/analyst/viewer |  | Bor |
 | Dataset versiyalari, worker, bekor qilish va qayta urinish |  | Bor |
-| Tarix, inson tuzatishi, statistika va PDF |  | Bor |
+| Tarixda qidirish, tekshiruv filtri, inson tuzatishi, statistika va PDF |  | Bor |
 | Ishlash sharti | Brauzer va birinchi yuklanishda internet | Docker servislari ishlashi |
 
 Yangi Linux kompyuterida Docker Engine, Docker Compose v2 va Python 3 kerak. Repository ildizida bajaring. Birinchi build bazaviy image va paketlarni oladi. Tayyor model repository ichida.
@@ -34,15 +34,18 @@ Skript birinchi ishga tushganda tasodifiy baza parolini lokal .env fayliga yozad
 
 ## Model sifati
 
-Ikki manbadan 656 515 ta yozuv tekshirildi. Production CPU modeli 150 000 ta korpus yozuvi va trening uchun yozilgan 383 ta qo‘shimcha misoldan o‘rgandi. Ichki 3 000 ta misolda accuracy **85.97%**, uch klassga teng vazn beruvchi Macro F1 **0.821**. Restoran va tibbiy xizmat haqidagi 1 800 ta tashqi misolda Macro F1 **0.583**. Bu domenlarda model ko‘proq ijobiy deb xato qiladi. Kinoya va inkorli matnda inson tekshiruvi ayniqsa muhim. [Model kartasi va taqqoslash](docs/MODEL_CARD.md) · [Korpus va inson belgilagan manbalar](docs/DATASET_CARD.md)
+usi-cpu-v002 versiyasida trening to‘plami kengaytirildi. Avvalgi modelga nisbatan ichki test Macro F1 0.821 → 0.832, tashqi testda 0.583 → 0.588 bo‘ldi. Tanlash faqat validatsiya natijasiga asoslandi. [Taqqoslash](ml/reports/upgrade-comparison.json)
+
+
+Ikki manbadan 656 515 ta yozuv tekshirildi. Production CPU modeli 379 321 ta korpus yozuvi va trening uchun yozilgan 378 ta qo‘shimcha misoldan o‘rgandi. Ichki 3 000 ta misolda accuracy **86.73%**, uch klassga teng vazn beruvchi Macro F1 **0.832**. Restoran va tibbiy xizmat haqidagi 1 800 ta tashqi misolda Macro F1 **0.588**. Bu domenlarda model ko‘proq ijobiy deb xato qiladi. Kinoya va inkorli matnda inson tekshiruvi ayniqsa muhim. [Model kartasi va taqqoslash](docs/MODEL_CARD.md) · [Korpus va inson belgilagan manbalar](docs/DATASET_CARD.md)
 
 ## Tekshiruvlar
 
-CI frontend build, data/schema testlari, Compose, ikki workspace bilan API testlari va brauzer oqimlarini bajarishga sozlangan. Shu kompyuterda desktop va mobil viewport, Chromium va Firefox, CSV/XLSX import, qator xatolari, bekor qilish/qayta boshlash, barcha eksport formatlari va sessiyani tiklash tekshirildi. API va worker qayta ishga tushganda sessiya, fayl va navbatdagi 12 ta bashorat saqlangani sinovdan o‘tdi. [Avtomatlashtirilgan sinovlar](.github/workflows/verify.yml) · [Demo rasmlari](docs/demo/)
+CI frontend build, data/schema testlari, fayl hajmi, model versiyalari va retention regressiyalari, Compose, ikki workspace bilan API testlari va brauzer oqimlarini bajarishga sozlangan. Shu kompyuterda desktop va mobil viewport, Chromium va Firefox, CSV/XLSX import, qator xatolari, bekor qilish/qayta boshlash, barcha eksport formatlari va sessiyani tiklash tekshirildi. API va worker qayta ishga tushganda sessiya, fayl va navbatdagi 12 ta bashorat saqlangani sinovdan o‘tdi. [Avtomatlashtirilgan sinovlar](.github/workflows/verify.yml) · [Demo rasmlari](docs/demo/)
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -r ml/requirements-replay.txt httpx openpyxl playwright
+uv pip install --python .venv/bin/python -r ml/requirements-replay.txt -r backend/requirements.txt httpx openpyxl playwright
 .venv/bin/python -m unittest discover -s ml/tests -v
 USI_TEST_URL=http://127.0.0.1:8765 .venv/bin/python -m unittest discover -s backend/tests -v
 .venv/bin/playwright install chromium

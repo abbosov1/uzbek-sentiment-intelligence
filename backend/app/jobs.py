@@ -6,7 +6,7 @@ from pathlib import Path
 
 from redis.exceptions import RedisError
 from rq import Queue, SimpleWorker
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, or_
 
 from backend.app.auth import redis_conn
 from backend.app.database import (
@@ -64,7 +64,7 @@ def run_batch(bid):
             job = db.get(Batch, bid, with_for_update=True)
             if not job or job.status not in {"QUEUED", "PROCESSING"}:
                 return
-            model = predictor()
+            model = predictor(job.model_version)
             if job.model_version != model.meta["version"]:
                 raise ValueError("Model versiyasi mavjud emas.")
             ver = db.get(Version, job.version_id)
@@ -137,12 +137,25 @@ def run_batch(bid):
 def cleanup():
     now = utcnow()
     with Session() as db:
+        active_batches = select(Batch.id).where(
+            Batch.status.in_(["QUEUED", "PROCESSING"])
+        )
+        active_datasets = (
+            select(Version.dataset_id)
+            .join(Batch, Batch.version_id == Version.id)
+            .where(Batch.status.in_(["QUEUED", "PROCESSING"]))
+        )
         db.execute(delete(Login).where(Login.expires_at <= now))
         for w in db.scalars(select(Workspace)):
             cutoff = now - timedelta(days=w.retention_days)
             db.execute(
                 delete(Prediction).where(
-                    Prediction.workspace_id == w.id, Prediction.created_at < cutoff
+                    Prediction.workspace_id == w.id,
+                    Prediction.created_at < cutoff,
+                    or_(
+                        Prediction.batch_id.is_(None),
+                        Prediction.batch_id.not_in(active_batches),
+                    ),
                 )
             )
             db.execute(
@@ -152,7 +165,9 @@ def cleanup():
             )
             db.execute(
                 delete(Dataset).where(
-                    Dataset.workspace_id == w.id, Dataset.created_at < cutoff
+                    Dataset.workspace_id == w.id,
+                    Dataset.created_at < cutoff,
+                    Dataset.id.not_in(active_datasets),
                 )
             )
         for u in db.scalars(

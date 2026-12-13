@@ -61,12 +61,24 @@ class WorkspaceFlow(unittest.TestCase):
         owner, credentials, initial = self.account()
         other, other_credentials, _ = self.account()
         self.assertEqual(owner.get("/me").json()["role"], "owner")
+        self.assertEqual(
+            owner.patch(
+                "/workspace", json={"name": "  ", "retention_days": 90}
+            ).status_code,
+            422,
+        )
         pred = owner.post(
             "/predictions", json={"text": "Xizmatdan umuman mamnun emasman."}
         )
         self.assertEqual(pred.status_code, 201)
         self.assertEqual(pred.json()["label"], "NEG")
         pid = pred.json()["id"]
+        self.assertEqual(
+            owner.get("/predictions", params={"q": "umuman mamnun"}).json()["total"], 1
+        )
+        self.assertEqual(
+            owner.get("/predictions", params={"q": "%"}).json()["total"], 0
+        )
         self.assertEqual(other.get(f"/predictions/{pid}").status_code, 404)
         self.assertEqual(
             owner.get("/analytics?since=2026-12-12&until=2026-12-10").status_code, 422
@@ -194,7 +206,8 @@ class WorkspaceFlow(unittest.TestCase):
         owner.delete(f"/datasets/{did}").raise_for_status()
         self.assertEqual(owner.get(f"/datasets/{did}/preview").status_code, 404)
         self.assertEqual(
-            owner.get("/models").json()["active"]["version"], "usi-cpu-v001"
+            owner.get("/models").json()["active"]["version"],
+            pred.json()["model_version"],
         )
         password = secrets.token_urlsafe(20)
         owner.post(

@@ -44,6 +44,10 @@ def run(url, out):
             page.locator("#quick").fill("Yetkazib berish juda sekin bo‘ldi.")
             page.get_by_role("button", name="Tahlil qilish", exact=True).click()
             expect(page.locator(".quick-result .badge")).to_have_text("Salbiy")
+            page.get_by_role("button", name="Kirish", exact=True).click()
+            expect(page.get_by_role("dialog")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.get_by_role("dialog")).not_to_be_visible()
             snap("landing")
             page.get_by_role("button", name="Demoni ochish").click()
             expect(page.locator(".metric.feature strong")).to_be_visible()
@@ -54,6 +58,9 @@ def run(url, out):
             )
             page.get_by_role("button", name="Tahlil qilish", exact=True).click()
             expect(page.locator(".result-major .badge")).to_have_text("Ijobiy")
+            page.get_by_label("Tarixdan qidirish").fill("Xizmatdan juda mamnunman")
+            expect(page.locator("main table tbody tr")).to_have_count(1)
+            page.get_by_label("Tarixdan qidirish").fill("")
             snap("analyzer")
             navigate("batch", "Fayl tahlili")
             page.get_by_label("Fayl tanlash").set_input_files(
@@ -84,7 +91,7 @@ def run(url, out):
                 row.get_by_role("link", name="Yuklash").click()
             assert dl.value.suggested_filename.endswith(".pdf")
             navigate("models", "Model Lab")
-            expect(page.get_by_text("usi-cpu-v001", exact=False).first).to_be_visible()
+            expect(page.get_by_text("usi-cpu-v", exact=False).first).to_be_visible()
             snap("model-lab")
             navigate("settings", "Sozlamalar")
             page.locator(".topbar").get_by_role("button", name="Rang rejimi").click()
@@ -99,6 +106,17 @@ def run(url, out):
                 "Mobile page overflows viewport"
             )
             snap("mobile")
+            me = page.request.get(url.rstrip("/") + "/api/v1/me").json()
+            page.request.post(
+                url.rstrip("/") + "/api/v1/auth/logout",
+                headers={"x-csrf-token": me["csrf"]},
+            )
+            page.get_by_label("Sharh matni").fill("Yaxshi xizmat")
+            page.get_by_role("button", name="Tahlil qilish", exact=True).click()
+            expect(
+                page.get_by_role("button", name="Kirish", exact=True)
+            ).to_be_visible()
+            expect(page.get_by_text("Sessiya tugadi.", exact=False)).to_be_visible()
             assert not errors, errors
             print("Browser workflow passed for desktop and mobile.")
         finally:

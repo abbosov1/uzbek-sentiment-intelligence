@@ -23,6 +23,7 @@ COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ backend/
 COPY ml/src/ ml/src/
+COPY ml/archive/ ml/archive/
 COPY ml/release/ ml/release/
 COPY ml/reports/ ml/reports/
 COPY frontend/public/namuna.csv frontend/public/namuna.csv

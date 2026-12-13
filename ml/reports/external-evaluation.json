@@ -1,6 +1,6 @@
 {
   "protocol": "unanimous human aspect annotations, balanced external proxy",
-  "model": "usi-cpu-v001",
+  "model": "usi-cpu-v002",
   "sources": {
     "uzmed": "121527febb8a24d0674ff031f81485fc6afd8bca82efd09cbec5474f73272466",
     "uzabsa": "d8ff0d7996d3d04ec2679d06f30760f6ade8474fd6dc0dbc5996c86fafcf2f72"
@@ -19,95 +19,95 @@
   },
   "test": {
     "n": 1800,
-    "accuracy": 0.5905555555555555,
-    "balanced_accuracy": 0.5905555555555556,
-    "macro_f1": 0.5833791323500056,
-    "ece": 0.1205426445437802,
-    "brier": 0.548142160472301,
+    "accuracy": 0.595,
+    "balanced_accuracy": 0.5950000000000001,
+    "macro_f1": 0.5881197764871974,
+    "ece": 0.13234081521630284,
+    "brier": 0.5577170777390184,
     "confusion": [
       [
-        286,
-        128,
-        186
-      ],
-      [
-        79,
         297,
-        224
+        146,
+        157
       ],
       [
-        53,
-        67,
-        480
+        90,
+        297,
+        213
+      ],
+      [
+        50,
+        73,
+        477
       ]
     ],
     "class_report": {
       "NEG": {
-        "precision": 0.6842105263157895,
-        "recall": 0.4766666666666667,
-        "f1-score": 0.5618860510805501,
+        "precision": 0.6796338672768879,
+        "recall": 0.495,
+        "f1-score": 0.5728061716489875,
         "support": 600.0
       },
       "NEU": {
-        "precision": 0.6036585365853658,
+        "precision": 0.5755813953488372,
         "recall": 0.495,
-        "f1-score": 0.5439560439560439,
+        "f1-score": 0.532258064516129,
         "support": 600.0
       },
       "POS": {
-        "precision": 0.5393258426966292,
-        "recall": 0.8,
-        "f1-score": 0.6442953020134228,
+        "precision": 0.5631641086186541,
+        "recall": 0.795,
+        "f1-score": 0.6592950932964755,
         "support": 600.0
       },
-      "accuracy": 0.5905555555555555,
+      "accuracy": 0.595,
       "macro avg": {
-        "precision": 0.6090649685325948,
-        "recall": 0.5905555555555556,
-        "f1-score": 0.5833791323500056,
+        "precision": 0.6061264570814597,
+        "recall": 0.5950000000000001,
+        "f1-score": 0.5881197764871974,
         "support": 1800.0
       },
       "weighted avg": {
-        "precision": 0.6090649685325948,
-        "recall": 0.5905555555555555,
-        "f1-score": 0.5833791323500055,
+        "precision": 0.6061264570814597,
+        "recall": 0.595,
+        "f1-score": 0.5881197764871973,
         "support": 1800.0
       }
     },
     "by_source": {
       "uzabsa": {
         "n": 900,
-        "accuracy": 0.6266666666666667,
-        "macro_f1": 0.6158163128249535
+        "accuracy": 0.6344444444444445,
+        "macro_f1": 0.6249374548866936
       },
       "uzmed": {
         "n": 900,
-        "accuracy": 0.5544444444444444,
-        "macro_f1": 0.5486548979806732
+        "accuracy": 0.5555555555555556,
+        "macro_f1": 0.5486279222201417
       }
     },
     "by_domain": {
       "med": {
         "n": 900,
-        "accuracy": 0.5544444444444444,
-        "macro_f1": 0.5486548979806732
+        "accuracy": 0.5555555555555556,
+        "macro_f1": 0.5486279222201417
       },
       "restaurant": {
         "n": 900,
-        "accuracy": 0.6266666666666667,
-        "macro_f1": 0.6158163128249535
+        "accuracy": 0.6344444444444445,
+        "macro_f1": 0.6249374548866936
       }
     },
     "by_script": {
       "cyrillic": {
         "n": 64,
-        "accuracy": 0.5625,
-        "macro_f1": 0.5529980107985223
+        "accuracy": 0.59375,
+        "macro_f1": 0.584132292827945
       },
       "latin": {
         "n": 1729,
-        "accuracy": 0.5922498554077501,
-        "macro_f1": 0.584196308788523
+        "accuracy": 0.5957200694042799,
+        "macro_f1": 0.5878529763982042
       },
       "mixed": {
         "n": 2,
@@ -122,6 +122,11 @@
     },
     "examples_of_errors": [
       {
+        "record_id": "uzabsa:1392#2",
+        "expected": "NEG",
+        "predicted": "NEU"
+      },
+      {
         "record_id": "uzmed:3836",
         "expected": "NEU",
         "predicted": "POS"
@@ -132,9 +137,19 @@
         "predicted": "NEU"
       },
       {
+        "record_id": "uzabsa:796#3",
+        "expected": "NEU",
+        "predicted": "POS"
+      },
+      {
         "record_id": "uzmed:2805",
         "expected": "NEU",
         "predicted": "NEG"
+      },
+      {
+        "record_id": "uzabsa:1777#5",
+        "expected": "NEG",
+        "predicted": "NEU"
       },
       {
         "record_id": "uzabsa:321#12",
@@ -155,11 +170,6 @@
         "record_id": "uzmed:3359",
         "expected": "POS",
         "predicted": "NEG"
-      },
-      {
-        "record_id": "uzabsa:305#6",
-        "expected": "NEG",
-        "predicted": "POS"
       },
       {
         "record_id": "uzabsa:101#1",
@@ -199,7 +209,7 @@
       {
         "record_id": "uzmed:98",
         "expected": "POS",
-        "predicted": "NEG"
+        "predicted": "NEU"
       },
       {
         "record_id": "uzabsa:1951#1",
@@ -217,9 +227,9 @@
         "predicted": "POS"
       },
       {
-        "record_id": "uzabsa:2323#1",
-        "expected": "NEU",
-        "predicted": "POS"
+        "record_id": "uzabsa:2075#9",
+        "expected": "NEG",
+        "predicted": "NEU"
       },
       {
         "record_id": "uzmed:4153",
@@ -227,22 +237,12 @@
         "predicted": "NEU"
       },
       {
-        "record_id": "uzmed:3233",
-        "expected": "NEU",
+        "record_id": "uzabsa:2061#1",
+        "expected": "NEG",
         "predicted": "POS"
       },
       {
         "record_id": "uzabsa:977#2",
-        "expected": "NEU",
-        "predicted": "POS"
-      },
-      {
-        "record_id": "uzmed:4411",
-        "expected": "NEG",
-        "predicted": "NEU"
-      },
-      {
-        "record_id": "uzmed:2138",
         "expected": "NEU",
         "predicted": "POS"
       }

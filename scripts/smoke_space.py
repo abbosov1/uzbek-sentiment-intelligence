@@ -61,8 +61,50 @@ def run(url):
                 else:
                     with open(path, encoding="utf-8-sig") as f:
                         assert len(list(csv.reader(f))) == 13
+        for csv_text, expected in [
+            ('matn\n""', [""]),
+            (
+                'matn,id\n"Yaxshi, qulay",1\n"Yomon\njuda",2',
+                ["Yaxshi, qulay", "Yomon\njuda"],
+            ),
+            ('"sharh, izoh";id\n"zo‘r";1', ["zo‘r"]),
+            ('matn\nU "yaxshi" dedi', ['U "yaxshi" dedi']),
+        ]:
+            parsed = page.evaluate(
+                """async raw=>{
+                const file=new File([raw],"edge.csv",{type:"text/csv"});
+                const data=await request("load",{file});
+                return request("batch",{column:data.columns[0]});
+            }""",
+                csv_text,
+            )
+            assert [row[1] for row in parsed["preview"]] == expected
+        review = page.evaluate(
+            '(text)=>request("single",{text})', "Sifati yaxshi lekin narxi qimmat."
+        )
+        assert review["status"] == "NEEDS_REVIEW"
+        assert review["review_messages"]
+        big = {
+            "name": "large.csv",
+            "mimeType": "text/csv",
+            "buffer": ("matn\n" + "Sifatli mahsulot.\n" * 5000).encode(),
+        }
+        page.locator("#file").set_input_files(big)
+        expect(page.locator("#status")).to_have_text(
+            "5000 qator tayyor.", timeout=60000
+        )
+        page.locator("#batch").click()
+        page.locator("#cancel").click()
+        expect(page.locator("#status")).to_contain_text("To‘xtatildi.", timeout=60000)
+        expect(page.locator("#csv")).to_be_enabled()
+        page.locator("#file").set_input_files(sample)
+        expect(page.locator("#status")).to_have_text("12 qator tayyor.")
+        page.locator("#batch").click()
+        expect(page.locator("#preview tr")).to_have_count(13)
         browser.close()
-    print("14 input probabilities matched. CSV and XLSX import and export passed.")
+    print(
+        "14 input probabilities matched. CSV/XLSX imports and exports, cancellation, restart and review messages passed."
+    )
 
 
 if __name__ == "__main__":

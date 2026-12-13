@@ -31,6 +31,7 @@ export interface Pred {
   label?: Label;
   confidence?: number;
   status: string;
+  review_messages?: string[];
   probabilities?: Record<Label, number>;
   model_version: string;
   processing_time_ms: number;
@@ -120,13 +121,24 @@ export async function api<T>(
     if (!form && data !== undefined)
       headers["Content-Type"] = "application/json";
   }
-  const r = await fetch("/api/v1" + path, {
-    method,
-    headers,
-    credentials: "same-origin",
-    cache: "no-store",
-    body: form ? data : data !== undefined ? JSON.stringify(data) : undefined,
-  });
+  let r: Response;
+  try {
+    r = await fetch("/api/v1" + path, {
+      method,
+      headers,
+      credentials: "same-origin",
+      cache: "no-store",
+      body: form ? data : data !== undefined ? JSON.stringify(data) : undefined,
+    });
+  } catch {
+    throw new Error(
+      "Serverga ulanib bo‘lmadi. Internet va ilova ishlayotganini tekshirib, qayta urinib ko‘ring.",
+    );
+  }
+  if (r.status === 401 && csrf && !path.startsWith("/auth/")) {
+    setSession();
+    window.dispatchEvent(new Event("usi-session-expired"));
+  }
   if (!r.ok) {
     let msg = "So‘rov bajarilmadi.";
     try {

@@ -1,0 +1,245 @@
+{
+  "model": "usi-cpu-v001",
+  "protocol": "30 authored diagnostic inputs, 3 per category; illustrative only",
+  "categories": {
+    "latin": {
+      "n": 3,
+      "correct": 3,
+      "macro_f1": 1.0,
+      "needs_review": 1,
+      "cases": [
+        {
+          "text": "Oyoq kiyimning tagi bir kunda ajraldi.",
+          "expected": "NEG",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Filial dushanba kuni ishlaydi.",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Buyurtma tez keldi, rahmat.",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "cyrillic": {
+      "n": 3,
+      "correct": 3,
+      "macro_f1": 1.0,
+      "needs_review": 1,
+      "cases": [
+        {
+          "text": "Оёқ кийимнинг таги бир кунда ажралди.",
+          "expected": "NEG",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Филиал душанба куни ишлайди.",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Буюртма тез келди, раҳмат.",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "apostrophe": {
+      "n": 3,
+      "correct": 2,
+      "macro_f1": 0.5555555555555555,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "Koʼnglim qoldi.",
+          "expected": "NEG",
+          "predicted": "POS"
+        },
+        {
+          "text": "Do'kon soat sakkizda ochiladi.",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Zo‘r sifat, ko‘nglim to‘q.",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "informal": {
+      "n": 3,
+      "correct": 2,
+      "macro_f1": 0.5555555555555555,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "umuman yoqmadi brat",
+          "expected": "NEG",
+          "predicted": "NEG"
+        },
+        {
+          "text": "zakaz qachon keladi",
+          "expected": "NEU",
+          "predicted": "NEG"
+        },
+        {
+          "text": "zor chiqibdi gap yoq",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "mixed": {
+      "n": 3,
+      "correct": 3,
+      "macro_f1": 1.0,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "Доставка yana kechikdi.",
+          "expected": "NEG",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Заказ qachon keladi?",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Качество juda yaxshi ekan!",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "short": {
+      "n": 3,
+      "correct": 3,
+      "macro_f1": 1.0,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "Yoqmadi",
+          "expected": "NEG",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Qachon?",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Mazali",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "negation": {
+      "n": 3,
+      "correct": 1,
+      "macro_f1": 0.3333333333333333,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "Taomni yoqtirmadim.",
+          "expected": "NEG",
+          "predicted": "POS"
+        },
+        {
+          "text": "Bugun do‘kon ochiq emas.",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Bu gal yomon emas ekan.",
+          "expected": "POS",
+          "predicted": "NEG"
+        }
+      ]
+    },
+    "sarcasm": {
+      "n": 3,
+      "correct": 1,
+      "macro_f1": 0.2222222222222222,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "Ajoyib xizmat, atigi uch soat navbatda turdim!",
+          "expected": "NEG",
+          "predicted": "POS"
+        },
+        {
+          "text": "Navbat uch soat davom etdi.",
+          "expected": "NEU",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Nihoyat navbat qisqardi, bundan xursandman.",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "emoji": {
+      "n": 3,
+      "correct": 3,
+      "macro_f1": 1.0,
+      "needs_review": 0,
+      "cases": [
+        {
+          "text": "Singan holda keldi 😡",
+          "expected": "NEG",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Qachon ochiladi? 🕒",
+          "expected": "NEU",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Juda sifatli 😍",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    },
+    "typo": {
+      "n": 3,
+      "correct": 1,
+      "macro_f1": 0.3333333333333333,
+      "needs_review": 1,
+      "cases": [
+        {
+          "text": "Bir kunda buzldi.",
+          "expected": "NEG",
+          "predicted": "NEU"
+        },
+        {
+          "text": "Zakaz qacon keladi?",
+          "expected": "NEU",
+          "predicted": "NEG"
+        },
+        {
+          "text": "Juda yahshi, mazzali ekan.",
+          "expected": "POS",
+          "predicted": "POS"
+        }
+      ]
+    }
+  },
+  "latency": {
+    "samples": 150,
+    "p50_ms": 5.555,
+    "p95_ms": 7.368,
+    "batch_rows": 300,
+    "batch_rows_per_second": 4396.3,
+    "protocol": "CPU, warm inference including text preprocessing, excluding HTTP and database",
+    "architecture": "x86_64"
+  }
+}

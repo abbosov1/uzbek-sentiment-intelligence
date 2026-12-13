@@ -56,6 +56,11 @@ export default function App() {
     }
   }
   useEffect(() => {
+    const expired = () => {
+      apply(null);
+      error("Sessiya tugadi. Davom etish uchun hisobga qayta kiring.");
+    };
+    window.addEventListener("usi-session-expired", expired);
     boot();
     const hash = () => {
       route(location.hash.slice(1) || "overview");
@@ -70,7 +75,10 @@ export default function App() {
         ? pref === "dark"
         : matchMedia("(prefers-color-scheme: dark)").matches,
     );
-    return () => window.removeEventListener("hashchange", hash);
+    return () => {
+      window.removeEventListener("hashchange", hash);
+      window.removeEventListener("usi-session-expired", expired);
+    };
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";

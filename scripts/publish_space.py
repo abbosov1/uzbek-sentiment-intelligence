@@ -1,12 +1,14 @@
 """Package the free Static Space. Only the explicitly listed public assets are copied."""
 
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
 from urllib.parse import urlparse
 
 import numpy as np
+from ml.src.review import MESSAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,7 +45,11 @@ def package(full_url=None):
         test={k: meta["test"][k] for k in ("n", "macro_f1", "accuracy")},
         external_n=gold["total"],
         external_f1=gold["test"]["macro_f1"],
+        coefficients_sha256=hashlib.sha256(
+            (out / "coefficients.bin").read_bytes()
+        ).hexdigest(),
         full_url=full_url,
+        review_messages=MESSAGES,
     )
     (out / "model.json").write_text(json.dumps(summary, ensure_ascii=False))
     (out / "README.md").write_text("""---

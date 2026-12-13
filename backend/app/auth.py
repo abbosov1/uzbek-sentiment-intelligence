@@ -56,6 +56,11 @@ class Credentials(BaseModel):
 
 
 class Registration(Credentials):
+    @field_validator("name", "workspace", mode="before")
+    @classmethod
+    def trim_names(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
     name: str = Field(min_length=1, max_length=80)
     workspace: str = Field(min_length=1, max_length=80)
 
@@ -275,6 +280,11 @@ def logout(
 
 
 class SpaceInput(BaseModel):
+    @field_validator("name", mode="before")
+    @classmethod
+    def trim_name(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
     name: str = Field(min_length=1, max_length=80)
 
 

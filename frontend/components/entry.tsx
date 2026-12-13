@@ -1,5 +1,5 @@
 "use client";
-import { useState, FormEvent } from "react";
+import { useState, useRef, useEffect, FormEvent } from "react";
 import {
   Activity,
   ArrowRight,
@@ -30,6 +30,10 @@ export function Entry({ enter }: { enter: (s: Session) => void }) {
     [show, s] = useState(false),
     [code, c] = useState(""),
     [session, hold] = useState<Session | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (mode) dialog.current?.showModal();
+  }, [mode]);
   const [text, t] = useState(
       "Mahsulot sifatli ekan, xaridimdan juda mamnunman!",
     ),
@@ -162,6 +166,12 @@ export function Entry({ enter }: { enter: (s: Session) => void }) {
               <Badge label={result.label} />
               <b>{percent(result.confidence || 0)} ishonch</b>
               <small>{result.model_version}</small>
+              {result.status === "NEEDS_REVIEW" && (
+                <p className="notice">
+                  {result.review_messages?.join(" ") ||
+                    "Sharhni inson tekshirishi tavsiya qilinadi."}
+                </p>
+              )}
             </div>
           )}
         </article>
@@ -171,150 +181,150 @@ export function Entry({ enter }: { enter: (s: Session) => void }) {
         <span>Lotin va kirill · CSV va XLSX · Model metrikalari</span>
       </div>
       {mode && (
-        <div className="backdrop">
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-label="Hisob"
-            className="modal"
-          >
-            <div className="between">
-              <Brand />
+        <dialog
+          ref={dialog}
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!code) open("");
+          }}
+          aria-label="Hisob"
+          className="modal auth-dialog"
+        >
+          <div className="between">
+            <Brand />
+            <button
+              disabled={!!code}
+              aria-label="Yopish"
+              onClick={() => (session ? enter(session) : open(""))}
+            >
+              <X size={17} />
+            </button>
+          </div>
+          {code ? (
+            <>
+              <h2>Tiklash kodingiz</h2>
+              <p>
+                Bu kod parolni tiklash uchun kerak. Uni hozir xavfsiz joyga
+                saqlang.
+              </p>
+              <code className="recovery">{code}</code>
               <button
-                aria-label="Yopish"
-                onClick={() => (session ? enter(session) : open(""))}
+                className="primary"
+                onClick={() => (session ? enter(session) : open("login"))}
               >
-                <X size={17} />
+                Saqladim, davom etish
               </button>
-            </div>
-            {code ? (
-              <>
-                <h2>Tiklash kodingiz</h2>
-                <p>
-                  Bu kod parolni tiklash uchun kerak. Uni hozir xavfsiz joyga
-                  saqlang.
-                </p>
-                <code className="recovery">{code}</code>
-                <button
-                  className="primary"
-                  onClick={() => (session ? enter(session) : open("login"))}
-                >
-                  Saqladim, davom etish
-                </button>
-              </>
-            ) : (
-              <form key={mode} onSubmit={submit}>
-                <h2>
-                  {mode === "register"
-                    ? "Ish maydoni yaratish"
-                    : mode === "reset"
-                      ? "Parolni tiklash"
-                      : "Hisobga kirish"}
-                </h2>
-                {mode === "register" && (
-                  <>
-                    <label>
-                      Ismingiz
-                      <input
-                        name="name"
-                        required
-                        maxLength={80}
-                        autoComplete="given-name"
-                      />
-                    </label>
-                    <label>
-                      Ish maydoni nomi
-                      <input
-                        required
-                        name="workspace"
-                        defaultValue="Mening biznesim"
-                        maxLength={80}
-                      />
-                    </label>
-                  </>
-                )}
+            </>
+          ) : (
+            <form key={mode} onSubmit={submit}>
+              <h2>
+                {mode === "register"
+                  ? "Ish maydoni yaratish"
+                  : mode === "reset"
+                    ? "Parolni tiklash"
+                    : "Hisobga kirish"}
+              </h2>
+              {mode === "register" && (
+                <>
+                  <label>
+                    Ismingiz
+                    <input
+                      name="name"
+                      required
+                      maxLength={80}
+                      autoComplete="given-name"
+                    />
+                  </label>
+                  <label>
+                    Ish maydoni nomi
+                    <input
+                      required
+                      name="workspace"
+                      defaultValue="Mening biznesim"
+                      maxLength={80}
+                    />
+                  </label>
+                </>
+              )}
+              <label>
+                Email
+                <input
+                  name="email"
+                  required
+                  type="email"
+                  autoComplete="email"
+                />
+              </label>
+              {mode === "reset" && (
                 <label>
-                  Email
+                  Tiklash kodi
+                  <input name="recovery_code" required minLength={16} />
+                </label>
+              )}
+              <label>
+                {mode === "reset" ? "Yangi parol" : "Parol"}
+                <span className="pass">
                   <input
-                    name="email"
                     required
-                    type="email"
-                    autoComplete="email"
+                    name="password"
+                    minLength={8}
+                    maxLength={128}
+                    type={show ? "text" : "password"}
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                  />
+                  <button
+                    type="button"
+                    aria-label="Parol ko‘rinishi"
+                    onClick={() => s(!show)}
+                  >
+                    {show ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </span>
+              </label>
+              {mode === "register" && (
+                <label>
+                  Parolni tasdiqlang
+                  <input
+                    required
+                    name="confirm"
+                    minLength={8}
+                    type={show ? "text" : "password"}
                   />
                 </label>
-                {mode === "reset" && (
-                  <label>
-                    Tiklash kodi
-                    <input name="recovery_code" required minLength={16} />
-                  </label>
-                )}
-                <label>
-                  {mode === "reset" ? "Yangi parol" : "Parol"}
-                  <span className="pass">
-                    <input
-                      required
-                      name="password"
-                      minLength={8}
-                      maxLength={128}
-                      type={show ? "text" : "password"}
-                      autoComplete={
-                        mode === "login" ? "current-password" : "new-password"
-                      }
-                    />
-                    <button
-                      type="button"
-                      aria-label="Parol ko‘rinishi"
-                      onClick={() => s(!show)}
-                    >
-                      {show ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </span>
-                </label>
-                {mode === "register" && (
-                  <label>
-                    Parolni tasdiqlang
-                    <input
-                      required
-                      name="confirm"
-                      minLength={8}
-                      type={show ? "text" : "password"}
-                    />
-                  </label>
-                )}
-                <Status error={err} />
-                <button className="primary" disabled={busy}>
-                  {busy
-                    ? "Kutilmoqda…"
-                    : mode === "register"
-                      ? "Hisob ochish"
-                      : mode === "reset"
-                        ? "Parolni yangilash"
-                        : "Kirish"}
+              )}
+              <Status error={err} />
+              <button className="primary" disabled={busy}>
+                {busy
+                  ? "Kutilmoqda…"
+                  : mode === "register"
+                    ? "Hisob ochish"
+                    : mode === "reset"
+                      ? "Parolni yangilash"
+                      : "Kirish"}
+              </button>
+              <div className="between">
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => open(mode === "login" ? "register" : "login")}
+                >
+                  {mode === "login" ? "Hisob yaratish" : "Hisobga kirish"}
                 </button>
-                <div className="between">
+                {mode === "login" && (
                   <button
                     type="button"
                     className="link"
-                    onClick={() =>
-                      open(mode === "login" ? "register" : "login")
-                    }
+                    onClick={() => open("reset")}
                   >
-                    {mode === "login" ? "Hisob yaratish" : "Hisobga kirish"}
+                    Parolni unutdim
                   </button>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => open("reset")}
-                    >
-                      Parolni unutdim
-                    </button>
-                  )}
-                </div>
-              </form>
-            )}
-          </section>
-        </div>
+                )}
+              </div>
+            </form>
+          )}
+        </dialog>
       )}
     </div>
   );

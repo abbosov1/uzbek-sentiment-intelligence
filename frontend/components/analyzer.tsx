@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useDeferredValue } from "react";
 import {
   ArrowRight,
   Clock3,
@@ -54,7 +54,12 @@ export function Result({ p, editable }: { p: Pred; editable: boolean }) {
       </div>
       {p.status === "NEEDS_REVIEW" && (
         <div className="notice">
-          Bu izohni inson tekshirishi tavsiya qilinadi.
+          {(p.review_messages?.length
+            ? p.review_messages
+            : ["Bu izohni inson tekshirishi tavsiya qilinadi."]
+          ).map((message) => (
+            <p key={message}>{message}</p>
+          ))}
         </div>
       )}
       <div className="bars">
@@ -126,12 +131,19 @@ export function Analyzer({ session }: { session: Session }) {
     [err, e] = useState(""),
     [offset, off] = useState(0),
     [rev, up] = useState(0);
+  const [search, setSearch] = useState("");
+  const [reviewOnly, setReviewOnly] = useState(false);
+  const query = useDeferredValue(search);
   const h = useLoad(
     () =>
       api<{ items: Pred[]; total: number }>(
-        "/predictions?limit=10&offset=" + offset,
+        "/predictions?limit=10&offset=" +
+          offset +
+          "&q=" +
+          encodeURIComponent(query) +
+          (reviewOnly ? "&status=NEEDS_REVIEW" : ""),
       ),
-    offset + "-" + rev,
+    [offset, rev, query, reviewOnly].join("/"),
   );
   async function go() {
     b(true);
@@ -239,6 +251,34 @@ export function Analyzer({ session }: { session: Session }) {
             <HistoryIcon size={18} /> Tahlillar tarixi
           </h2>
           <small>{h.data?.total || 0} ta yozuv</small>
+        </div>
+        <div className="form-row">
+          <label>
+            Tarixdan qidirish
+            <input
+              type="search"
+              maxLength={300}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                off(0);
+              }}
+              placeholder="Sharhdagi so‘z yoki jumla"
+            />
+          </label>
+          <label>
+            Natijalar
+            <select
+              value={reviewOnly ? "review" : "all"}
+              onChange={(event) => {
+                setReviewOnly(event.target.value === "review");
+                off(0);
+              }}
+            >
+              <option value="all">Barcha tahlillar</option>
+              <option value="review">Inson tekshiruvi kerak</option>
+            </select>
+          </label>
         </div>
         <Status {...h} retry={h.refresh} />
         {h.data && (

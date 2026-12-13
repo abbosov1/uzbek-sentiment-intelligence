@@ -47,6 +47,7 @@ class Correction(BaseModel):
 
 
 class Filters(BaseModel):
+    q: str | None = Field(default=None, max_length=300)
     since: date | None = None
     until: date | None = None
     domain: str | None = None
@@ -61,6 +62,8 @@ def clauses(wid, f):
     if f.since and f.until and f.since > f.until:
         raise HTTPException(422, "Sana oralig‘i teskari.")
     q = [Prediction.workspace_id == wid]
+    if f.q and f.q.strip():
+        q.append(Prediction.text.icontains(f.q.strip(), autoescape=True))
     # Product calendar days are Asia/Tashkent (UTC+5).
     if f.since and f.since > date.min:
         q.append(
@@ -254,6 +257,7 @@ def models(a: Access = Depends(access)):
     for file in [
         "classical-benchmark",
         "release-comparison",
+        "upgrade-comparison",
         "tahrirchi-benchmark",
         "mbert-benchmark",
         "xlmr-benchmark",

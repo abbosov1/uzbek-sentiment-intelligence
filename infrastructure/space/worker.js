@@ -27,7 +27,13 @@ function ready() {
       readAsset("./coefficients.bin", "arrayBuffer"),
       readAsset("./model.json", "json"),
     ])
-      .then(([b, m]) => {
+      .then(async ([b, m]) => {
+        const digest = await crypto.subtle.digest("SHA-256", b);
+        const hash = [...new Uint8Array(digest)]
+          .map((n) => n.toString(16).padStart(2, "0"))
+          .join("");
+        if (m.coefficients_sha256 && hash !== m.coefficients_sha256)
+          throw Error("Model fayli versiyaga mos kelmadi. Sahifani yangilang.");
         const decoded = new Float32Array(b);
         if (decoded.length !== 4 * SIZE + 3)
           throw Error("Model hajmi mos emas.");
@@ -173,43 +179,101 @@ function infer(original) {
     sum = exp.reduce((a, b) => a + b, 0),
     probs = exp.map((x) => x / sum),
     confidence = Math.max(...probs);
+  const reasons = [];
+  if (confidence < meta.threshold) reasons.push("low_confidence");
+  const latin = /[a-z\u00c0-\u024f]/iu.test(original),
+    cyrillic = /[\u0400-\u052f]/u.test(original);
+  if (!latin && !cyrillic) reasons.push("no_letters");
+  if (latin && cyrillic) reasons.push("mixed_script");
+  if (
+    /(^|[^\p{L}])(?:lekin|ammo|biroq|but|но|однако)(?=$|[^\p{L}])/iu.test(
+      original,
+    )
+  )
+    reasons.push("contrast");
+  if (
+    (text.match(/[\p{L}]+/gu) || []).some((word) =>
+      /^(?:emas(?:man|miz)?|[\p{L}]*(?:madim|madi|maydi|magan))$/iu.test(word),
+    )
+  )
+    reasons.push("negation");
   return {
     label: labels[probs.indexOf(confidence)],
     confidence,
     probs,
-    status:
-      confidence < meta.threshold ||
-      !/[a-z\u00c0-\u024f\u0400-\u052f]/iu.test(original)
-        ? "NEEDS_REVIEW"
-        : "PREDICTED",
+    status: reasons.length ? "NEEDS_REVIEW" : "PREDICTED",
+    review_messages: reasons.map(
+      (code) => meta.review_messages?.[code] || "Sharhni tekshiring.",
+    ),
   };
 }
-function csvRows(raw, delimiter) {
-  let rows = [],
-    row = [],
-    value = "",
-    quoted = false;
+function csvDelimiter(raw) {
+  const hits = new Map([
+    [",", 0],
+    [";", 0],
+    ["\t", 0],
+  ]);
+  let quoted = false;
   for (let i = 0; i < raw.length; i++) {
     const c = raw[i];
     if (c === '"') {
-      if (quoted && raw[i + 1] === '"') {
-        value += '"';
-        i++;
-      } else quoted = !quoted;
-    } else if (c === delimiter && !quoted) {
+      if (quoted && raw[i + 1] === '"') i++;
+      else quoted = !quoted;
+    } else if (!quoted) {
+      if (c === "\r" || c === "\n") break;
+      if (hits.has(c)) hits.set(c, hits.get(c) + 1);
+    }
+  }
+  return [...hits].sort((a, b) => b[1] - a[1])[0][0];
+}
+function csvRows(raw, delimiter) {
+  const rows = [];
+  let row = [],
+    value = "",
+    quoted = false,
+    closed = false,
+    touched = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (quoted) {
+      if (c === '"') {
+        if (raw[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else {
+          quoted = false;
+          closed = true;
+        }
+      } else value += c;
+      continue;
+    }
+    if (closed && c !== delimiter && c !== "\r" && c !== "\n")
+      throw Error("CSV qo‘shtirnog‘idan keyin ajratgich bo‘lishi kerak.");
+    if (c === delimiter) {
       row.push(value);
       value = "";
-    } else if ((c === "\n" || c === "\r") && !quoted) {
+      closed = false;
+      touched = true;
+    } else if (c === "\r" || c === "\n") {
       if (c === "\r" && raw[i + 1] === "\n") i++;
       row.push(value);
       rows.push(row);
       if (rows.length > 50001) throw Error("50 000 qator chegarasi.");
       row = [];
       value = "";
-    } else value += c;
+      closed = false;
+      touched = false;
+    } else if (c === '"' && !touched) {
+      quoted = true;
+      touched = true;
+    } else {
+      value += c;
+      touched = true;
+    }
+    if (c === delimiter) touched = false;
   }
   if (quoted) throw Error("CSV qo‘shtirnog‘i yopilmagan.");
-  if (value || row.length) {
+  if (touched || closed || row.length) {
     row.push(value);
     rows.push(row);
   }
@@ -238,11 +302,19 @@ function checkWorkbookSize(buffer) {
       data.getUint16(offset + 32, true);
   }
 }
+let running = false,
+  cancelled = false;
 let dataset = null,
   lastRows = null;
 self.onmessage = async function (event) {
   const { action, id } = event.data;
   try {
+    if (action === "cancel") {
+      cancelled = true;
+      self.postMessage({ id, result: { ok: true } });
+      return;
+    }
+    if (running) throw Error("Avval joriy tahlilni yakunlang.");
     await ready();
     let result;
     if (action === "single") result = infer(event.data.text);
@@ -254,10 +326,8 @@ self.onmessage = async function (event) {
         const raw = new TextDecoder("utf-8", { fatal: true }).decode(
           await file.arrayBuffer(),
         );
-        const line = raw.split(/\r?\n/u, 1)[0];
-        const sep = [",", ";", "\t"].sort(
-          (a, b) => line.split(b).length - line.split(a).length,
-        )[0];
+        if (raw.includes("\0")) throw Error("CSV formati noto‘g‘ri.");
+        const sep = csvDelimiter(raw);
         rows = csvRows(raw, sep);
       } else if (/\.xlsx$/i.test(file.name)) {
         if (!self.ExcelJS) importScripts("./exceljs.min.js");
@@ -297,8 +367,15 @@ self.onmessage = async function (event) {
       const idx = dataset.header.indexOf(event.data.column);
       if (idx < 0) throw Error("Ustun topilmadi.");
       const totals = { POS: 0, NEG: 0, NEU: 0, INVALID: 0 };
+      running = true;
+      cancelled = false;
       lastRows = [];
       for (const [i, row] of dataset.rows.entries()) {
+        if (i % 64 === 0) {
+          self.postMessage({ id, progress: i, total: dataset.rows.length });
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          if (cancelled) break;
+        }
         const text = row[idx] || "";
         let r;
         try {
@@ -315,9 +392,15 @@ self.onmessage = async function (event) {
           r.status,
           meta.version,
         ]);
-        if (i % 200 === 0) self.postMessage({ id, progress: i });
       }
-      result = { totals, n: lastRows.length, preview: lastRows.slice(0, 15) };
+      running = false;
+      result = {
+        totals,
+        n: lastRows.length,
+        cancelled,
+        total: dataset.rows.length,
+        preview: lastRows.slice(0, 15),
+      };
     } else if (action === "export") {
       if (!lastRows) throw Error("Avval faylni tahlil qiling.");
       const safe = (v) =>
@@ -348,6 +431,7 @@ self.onmessage = async function (event) {
     }
     self.postMessage({ id, result });
   } catch (e) {
+    if (action === "batch") running = false;
     self.postMessage({ id, error: e.message || "Amal bajarilmadi." });
   }
 };

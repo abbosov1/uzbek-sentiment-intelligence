@@ -359,17 +359,11 @@ fieldset {
   font-size: 13px;
   gap: 15px;
 }
-.backdrop,
 .scrim {
   position: fixed;
   inset: 0;
   background: #10162c80;
   z-index: 8;
-}
-.backdrop {
-  display: grid;
-  place-items: center;
-  padding: 16px;
 }
 .modal {
   width: min(430px, 100%);
@@ -1027,4 +1021,19 @@ progress {
 
 [hidden] {
   display: none !important;
+}
+
+.auth-dialog {
+  color: var(--text);
+  border: 1px solid var(--border);
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+.auth-dialog::backdrop {
+  background: #0a1028aa;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
 }

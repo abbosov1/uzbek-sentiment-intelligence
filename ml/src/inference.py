@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -10,6 +11,7 @@ from scipy.special import softmax
 
 from ml.src.features import counts, tfidf
 from ml.src.text import prepare
+from ml.src.review import review_reasons, MESSAGES
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,24 +33,30 @@ class Predictor:
         self.predict(["Yaxshi"])
 
     def predict(self, texts):
+        if not texts:
+            return []
         start = time.perf_counter()
         prepared = [prepare(t) for t in texts]
         matrix = tfidf(counts([v[0] for v in prepared]), self.idf)
         prob = softmax(matrix @ self.weights.T + self.bias, axis=1)
         results = []
-        for (_, lang, script), p in zip(prepared, prob):
+        for (text, lang, script), p in zip(prepared, prob):
             label = self.meta["labels"][p.argmax()]
-            review = (
-                p.max() < self.meta["threshold"]
-                or lang == "ru"
-                or script == "undetermined"
+            reasons = review_reasons(
+                text,
+                lang,
+                script,
+                float(p.max()),
+                self.meta["threshold"],
             )
             results.append(
                 dict(
                     label=label,
                     confidence=float(p.max()),
                     probabilities=dict(zip(self.meta["labels"], map(float, p))),
-                    status="NEEDS_REVIEW" if review else "PREDICTED",
+                    status="NEEDS_REVIEW" if reasons else "PREDICTED",
+                    review_reasons=reasons,
+                    review_messages=[MESSAGES[code] for code in reasons],
                     language=lang,
                     script=script,
                     model_version=self.meta["version"],
@@ -60,6 +68,16 @@ class Predictor:
         return results
 
 
-@lru_cache(maxsize=1)
-def predictor():
-    return Predictor(Path(os.environ.get("MODEL_DIR", ROOT / "ml/release")))
+@lru_cache(maxsize=4)
+def predictor(version=None):
+    directory = Path(os.environ.get("MODEL_DIR", ROOT / "ml/release"))
+    if version:
+        if not re.fullmatch(r"usi-cpu-v[0-9]{3}", version):
+            raise ValueError("Invalid model version")
+        current = json.loads((directory / "model.json").read_text())
+        if current["version"] != version:
+            directory = ROOT / "ml/archive" / version
+    result = Predictor(directory)
+    if version and result.meta["version"] != version:
+        raise ValueError("Model version mismatch")
+    return result
