@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Uzbek Sentiment Intelligence</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="demo.js"></script>
+  </head>
+  <body class="entry">
+    <header>
+      <div class="brand">
+        <span class="brandmark">U</span
+        ><span>Uzbek Sentiment<small>Intelligence</small></span>
+      </div>
+      <a class="btn" id="full" hidden target="_blank" rel="noopener"
+        >To‘liq platforma ↗</a
+      >
+    </header>
+    <main style="max-width: 1120px; padding: 36px 20px; margin: auto">
+      <div class="page-title">
+        <div>
+          <h1>O‘zbekcha sharhlar tahlili</h1>
+          <p>
+            Matn yoki faylni tahlil qiling. Barcha hisoblashlar brauzeringizda
+            bajariladi.
+          </p>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:18px"><a class="btn" href="trends.html">Haftalik biznes hisoboti ↗</a><b>Umumiy model · v002</b><a class="btn" href="service/index.html">Xizmatlar modelini sinash ↗</a></div><div class="columns">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Matn tahlili</h2>
+            <span class="live"><i></i> Lokal model</span>
+          </div>
+          <label
+            >Sharh<textarea id="text" maxlength="5000">
+Buyurtmam kech keldi, xizmatdan mamnun emasman.</textarea
+            ></label
+          ><button class="primary" id="go">Tahlil qilish</button>
+          <div id="singleError" role="alert"></div>
+        </article>
+        <article class="panel" aria-live="polite">
+          <h2>Natija</h2>
+          <div id="result" class="empty">
+            Sharhni kiritib, “Tahlil qilish”ni bosing.
+          </div>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Fayl tahlili</h2>
+          <a class="link" href="namuna.csv" download>Namuna CSV ↓</a>
+        </div>
+        <div class="form-row">
+          <label
+            >CSV yoki XLSX · 10 MB gacha<input
+              id="file"
+              type="file"
+              accept=".csv,.xlsx" /></label
+          ><label>Matn ustuni<select id="column" disabled></select></label>
+        </div>
+        <div class="actions">
+          <button id="batch" disabled class="primary">
+            Faylni tahlil qilish</button
+          ><button id="cancel" hidden>Bekor qilish</button
+          ><button id="csv" disabled>CSV yuklash</button
+          ><button id="xlsx" disabled>XLSX yuklash</button>
+        </div>
+        <p id="status" aria-live="polite"></p>
+        <div id="preview" class="table-scroll"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Model bahosi</h2>
+          <small id="version"></small>
+        </div>
+        <div id="metrics"></div>
+        <p>
+          Kuchli kinoya, aralash fikr va yangi domenlarda model adashishi
+          mumkin.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

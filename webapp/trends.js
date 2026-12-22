@@ -1,0 +1,52 @@
+import {$,html,action,notice,esc,table,stat,csv,readCSV,plot,pct} from './tools.js'
+const worker=new Worker('service/worker.js'),pending=new Map()
+let seq=0,report=[]
+worker.onmessage=({data})=>{const pair=pending.get(data.id);if(!pair)return;pending.delete(data.id);data.error?pair[1](Error(data.error)):pair[0](data.result)}
+worker.onerror=()=>{for(const [,pair] of pending)pair[1](Error('Model ochilmadi'));pending.clear()}
+function infer(text){return new Promise((resolve,reject)=>{pending.set(++seq,[resolve,reject]);worker.postMessage({id:seq,action:'single',text})})}
+const groups={Yetkazish:/yetkaz|dostav|курьер|kuryer|достав|етказ/i,Xizmat:/xizmat|xodim|sotuvchi|хизмат|официант|обслуж|muomala|operator/i,Narx:/narx|qimmat|arzon|pul|цена|дорог|дешев|нарх/i,Sifat:/sifat|taom|ovqat|maza|buzuq|sinib|качест|вкус|сифат/i,Qadoq:/qadoq|paket|упаков|karobka|короб/i}
+const sample='2026-12-07 Yetkazib berish yaxshi.\n2026-12-14 Xizmat juda yaxshi, lekin narxi qimmat.\n2026-12-16 Mahsulot sifati zo‘r.\n2026-12-21 Qadoq yirtilgan, yetkazib berish kechikdi.\n2026-12-22 Xodim juda xushmuomala.'
+html('#work',`<div class="panel stack"><div class="between"><h2>Sharhlar</h2><button id="sample" class="light sm">Namuna</button></div>
+<label>Har satrda bitta sharh · sana ixtiyoriy<textarea rows="6" id="comments">${sample}</textarea></label><label>CSV · date,text<input id="input" type="file" accept=".csv"></label>
+<small>2 000 ta sharhgacha, har birida dastlabki 1 200 belgi. Sanasiz sharhlarga bugungi sana beriladi.</small>
+<button id="analyse">Haftalik hisobot tuzish →</button></div><div class="stack" id="report"></div>`)
+$('#sample').onclick=()=>{$('#input').value='';$('#comments').value=sample}
+$('#comments').oninput=()=>$('#input').value=''
+$('#analyse').onclick=action(async()=>{
+ const f=$('#input').files[0]
+ const raw=f?await readCSV(f,2000):$('#comments').value.trim().split(/\n/).filter(x=>x.trim()).map(s=>{
+ const m=s.match(/^(\d{4}-\d\d-\d\d)[,; ]+(.+)/);return {text:m?m[2]:s,date:m?.[1]}})
+ if(!raw.length||raw.length>2000)throw Error('1–2000 ta sharh kiriting.')
+ report=[];html('#report','')
+ const topics={},weeks={},today=new Date().toLocaleDateString('sv-SE')
+ for(const [i,row] of raw.entries()){
+  if(!row.text?.trim())throw Error((i+1)+'-qatorda text ustuni bo‘sh')
+  const date=row.date||today,d=new Date(date+'T00:00:00Z')
+  if(isNaN(d)||d.toISOString().slice(0,10)!==date)throw Error('Sanani YYYY-MM-DD shaklida yozing.')
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
+  const week=d.toISOString().slice(0,10)
+  if(i%30===0)notice('Tahlil · '+(i+1)+' / '+raw.length)
+  for(let text of row.text.slice(0,1200).split(/[;.!?,\n]+|\b(?:lekin|ammo|biroq)\b|\sно\s/i)){
+   text=text.trim();if(text.length<3)continue
+   if(report.length>=6000)throw Error('6 000 tagacha gapni birga tekshirish mumkin')
+   const tags=Object.keys(groups).filter(k=>groups[k].test(text));if(!tags.length)tags.push('Boshqa')
+   const r=await infer(text)
+   if(!['POS','NEG','NEU'].includes(r.label))continue
+   for(let key of tags.concat([week])){
+    const summary=key===week?weeks:topics
+    ;(summary[key]??={POS:0,NEG:0,NEU:0})[r.label]++
+   }
+   report.push({date,week,text,topics:tags.join(', '),label:r.label,confidence:r.confidence,review:r.status==='NEEDS_REVIEW'})
+  }
+ }
+ if(!report.length)throw Error('Tahlil uchun yetarli matn topilmadi')
+ const t=Object.keys(weeks).sort(),tableOf=src=>table(['Guruh','Ijobiy','Salbiy','Betaraf','Salbiy ulush'],Object.entries(src).sort().map(([k,x])=>[k,x.POS,x.NEG,x.NEU,pct(x.NEG/(x.NEG+x.POS+x.NEU))]))
+ html('#report',`<div class="grid3">${stat('Sharhlar',raw.length)+stat('Gaplar',report.length)+stat('Tekshirish kerak',report.filter(x=>x.review).length)}</div>
+ <div class="panel"><h2>Mavzular</h2>${tableOf(topics)}<small>Bitta gap bir nechta mavzuga kirishi mumkin.</small></div>
+ <div class="panel"><h2>Haftalar bo‘yicha salbiy ulush</h2>${t.length>1?plot([['Salbiy · %',t.map(k=>{let x=weeks[k];return 100*x.NEG/(x.POS+x.NEG+x.NEU)}),'#a4313f']],t.map((x,i)=>i%Math.ceil(t.length/7)?'':x.slice(5))):''}${tableOf(weeks)}</div>
+ <div class="panel stack"><h2>Gaplar bo‘yicha baholar</h2>${table(['Sana','Matn','Mavzu','Baho','Ishonch'],report.slice(0,100).map(r=>[r.date,r.text.slice(0,120),r.topics,r.label,pct(r.confidence)]))}
+ <div class="row"><button id="export">Barcha gaplar · CSV</button><button class="light" id="weekly">Haftalar · CSV</button></div></div>`)
+ $('#weekly').onclick=()=>csv('weekly.csv',t.map(week=>({week,...weeks[week]})))
+ $('#export').onclick=()=>csv('reviews.csv',report)
+ notice('Hisobot tayyor.')
+})

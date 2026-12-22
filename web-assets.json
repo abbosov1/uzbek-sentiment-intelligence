@@ -1,0 +1,49 @@
+{
+  "name": "Uzbek Sentiment Intelligence",
+  "port": 8915,
+  "page": "",
+  "files": [
+    "EXCELJS-LICENSE.txt",
+    "README.md",
+    "coefficients.bin",
+    "common.css",
+    "demo.js",
+    "exceljs.min.js",
+    "index.html",
+    "model.json",
+    "namuna.csv",
+    "papaparse-license.txt",
+    "papaparse.min.js",
+    "service/coefficients.bin",
+    "service/demo.js",
+    "service/exceljs.min.js",
+    "service/index.html",
+    "service/model.json",
+    "service/namuna.csv",
+    "service/style.css",
+    "service/worker.js",
+    "style.css",
+    "tools.js",
+    "trends.html",
+    "trends.js",
+    "worker.js"
+  ],
+  "assets": {
+    "coefficients.bin": {
+      "url": "https://huggingface.co/spaces/abbosov/uzbek-sentiment-intelligence/resolve/main/coefficients.bin",
+      "sha256": "c89c6a84923e340736216651ac326716b732702a660bb6136d04353fcb82b78a"
+    },
+    "exceljs.min.js": {
+      "url": "https://huggingface.co/spaces/abbosov/uzbek-sentiment-intelligence/resolve/main/exceljs.min.js",
+      "sha256": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9"
+    },
+    "service/coefficients.bin": {
+      "url": "https://huggingface.co/spaces/abbosov/uzbek-sentiment-intelligence/resolve/main/service/coefficients.bin",
+      "sha256": "fbac97aec065837b55f5fb42e6f0a6a5c6fbfe147ae331b4a471d33e0128f25c"
+    },
+    "service/exceljs.min.js": {
+      "url": "https://huggingface.co/spaces/abbosov/uzbek-sentiment-intelligence/resolve/main/service/exceljs.min.js",
+      "sha256": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9"
+    }
+  }
+}
