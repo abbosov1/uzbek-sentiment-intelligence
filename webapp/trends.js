@@ -46,6 +46,31 @@ $('#analyse').onclick=action(async()=>{
  <div class="panel"><h2>Haftalar bo‘yicha salbiy ulush</h2>${t.length>1?plot([['Salbiy · %',t.map(k=>{let x=weeks[k];return 100*x.NEG/(x.POS+x.NEG+x.NEU)}),'#a4313f']],t.map((x,i)=>i%Math.ceil(t.length/7)?'':x.slice(5))):''}${tableOf(weeks)}</div>
  <div class="panel stack"><h2>Gaplar bo‘yicha baholar</h2>${table(['Sana','Matn','Mavzu','Baho','Ishonch'],report.slice(0,100).map(r=>[r.date,r.text.slice(0,120),r.topics,r.label,pct(r.confidence)]))}
  <div class="row"><button id="export">Barcha gaplar · CSV</button><button class="light" id="weekly">Haftalar · CSV</button></div></div>`)
+
+ const queue=report.map((row,index)=>({...row,index})).sort((a,b)=>Number(b.review)-Number(a.review)||a.confidence-b.confidence)
+ const review=document.createElement('section')
+ review.className='panel stack';review.id='auditQueue'
+ review.innerHTML=`<h2>Qo‘lda tekshirish</h2><small>Avval tekshiruv talab qilingan gaplar chiqadi. O‘zgartirishlar alohida CSV faylga yoziladi. Qayta tahlildan oldin saqlang. Model va yuqoridagi hisobot o‘zgarmaydi.</small><p id="reviewCount" role="status"></p><blockquote id="quote"></blockquote><div class="row" id="reviewActions"></div><div class="row"><button id="back" class="sm light">Oldingi</button><button id="next" class="sm light">Keyingi</button><button id="corrections">Tekshirilganlar · CSV</button></div>`
+ $('#report').prepend(review)
+ let at=0
+ const approved=new Map()
+ function showReview(){
+  const r=queue[at]
+  $('#reviewCount').textContent=(at+1)+' / '+queue.length+' · Model '+r.label+' · '+pct(r.confidence)+' · Tanlov '+(approved.get(r.index)||'—')+' · Tekshirildi '+approved.size
+  $('#quote').textContent=r.text
+  $('#corrections').disabled=!approved.size
+  $('#next').disabled=at===queue.length-1;$('#back').disabled=!at
+ }
+ for(const [key,label] of [['POS','Ijobiy'],['NEU','Betaraf'],['NEG','Salbiy']]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.decision=key
+  b.onclick=()=>{approved.set(queue[at].index,key);at=Math.min(queue.length-1,at+1);showReview()}
+  $('#reviewActions').append(b)
+ }
+ $('#next').onclick=()=>{at++;showReview()}
+ $('#back').onclick=()=>{at--;showReview()}
+ $('#corrections').onclick=()=>csv('checked.csv',[...approved].map(([i,manual])=>({sentence:i+1,...report[i],manual})))
+ showReview()
+
  $('#weekly').onclick=()=>csv('weekly.csv',t.map(week=>({week,...weeks[week]})))
  $('#export').onclick=()=>csv('reviews.csv',report)
  notice('Hisobot tayyor.')
