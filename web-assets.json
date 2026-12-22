@@ -5,10 +5,12 @@
   "files": [
     "EXCELJS-LICENSE.txt",
     "README.md",
+    "assist.js",
     "coefficients.bin",
     "common.css",
     "demo.js",
     "exceljs.min.js",
+    "finish.css",
     "index.html",
     "model.json",
     "namuna.csv",

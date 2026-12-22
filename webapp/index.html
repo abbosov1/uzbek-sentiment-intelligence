@@ -6,27 +6,17 @@
     <title>Uzbek Sentiment Intelligence</title>
     <link rel="stylesheet" href="style.css" />
     <script defer src="demo.js"></script>
-  </head>
-  <body class="entry">
-    <header>
-      <div class="brand">
-        <span class="brandmark">U</span
-        ><span>Uzbek Sentiment<small>Intelligence</small></span>
-      </div>
-      <a class="btn" id="full" hidden target="_blank" rel="noopener"
-        >To‘liq platforma ↗</a
-      >
-    </header>
-    <main style="max-width: 1120px; padding: 36px 20px; margin: auto">
-      <div class="page-title">
-        <div>
-          <h1>O‘zbekcha sharhlar tahlili</h1>
-          <p>
-            Matn yoki faylni tahlil qiling. Barcha hisoblashlar brauzeringizda
-            bajariladi.
-          </p>
-        </div>
-      </div>
+  <link rel="stylesheet" href="finish.css"><script defer src="assist.js"></script></head>
+  <body class="lab entry" data-app="reviews" style="--accent:#5c42b0;--beam:#d1b6ff">
+    <main><a id="full" hidden></a><a class="skipLab" href="#workspace">Ish maydoniga o‘tish</a>
+<nav class="topline" aria-label="Asosiy menyu"><a class="identity" href="https://abbosovm.uz/#projects"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="11" fill="#132940"/><path d="M6 25 16 8l4 7M15 25l8-12 7 12" fill="none" stroke="#d1b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Abbosov</a>
+<div class="jump"><a href="https://abbosov-ml-portfolio.static.hf.space/lab.html#reviews" target="_blank" rel="noopener">ML Studio</a>
+<a class="gh" href="https://github.com/abbosov1/uzbek-sentiment-intelligence" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-3a4 4 0 0 0-1-3c4-.5 7-2 7-7a5 5 0 0 0-1.5-3.5C20 4 20 3 19.5 2c-2 0-3 1-4 1.5a15 15 0 0 0-7 0C7.5 3 6.5 2 4.5 2 4 3 4 4 4.5 5.5A5 5 0 0 0 3 9c0 5 3 6.5 7 7a4 4 0 0 0-1 3v3M9 20c-5 2-4-3-7-3"/></svg><span>GitHub</span></a>
+<button class="how" id="showGuide" aria-haspopup="dialog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M9.5 9a2.6 2.6 0 1 1 4.1 2.2c-1.4 1-1.6 1.2-1.6 2.3M12 17h.01"/></svg>Yordam</button></div></nav>
+<div class="cover"><div><div class="kicker">Sharhlar tahlili<i></i>Umumiy model · v002</div><h1>Uzbek Sentiment</h1><p>Bir sharh yoki butun jadvalni baholang. Ijobiy va salbiy fikrlarni ajrating, ishonch past bo‘lgan natijalarni tekshiring.</p></div><svg aria-hidden="true" class="art" viewBox="0 0 320 180" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 121 90)"><rect x="52" y="40" width="132" height="88" rx="19" fill="#f9fdff" opacity="1"/><path d="M74 120L72 147 105 122Z" fill="#f9fdff" stroke="#f9fdff" stroke-width="2"/><circle cx="98" cy="77" r="5" fill="#0f2031"/><circle cx="137" cy="77" r="5" fill="#0f2031"/><path d="M97 92Q116 117 139 92" fill="none" stroke="#0f2031" stroke-width="5"/></g><g transform="rotate(10 220 103)"><rect x="161" y="73" width="99" height="65" rx="13" fill="var(--beam)" opacity="1"/><path d="M245 130L247 155 220 130Z" fill="var(--beam)" stroke="var(--beam)" stroke-width="2"/><circle cx="192" cy="105" r="5" fill="#0f2031"/><circle cx="211" cy="105" r="5" fill="#0f2031"/><circle cx="230" cy="105" r="5" fill="#0f2031"/></g></svg></div>
+<dialog id="quickGuide" aria-labelledby="guideTitle"><form method="dialog"><button class="closer" aria-label="Yopish">×</button></form><h2 id="guideTitle">Qanday ishlatiladi?</h2><ol><li>Bitta sharh kiriting yoki CSV va Excel orqali bir nechta sharh yuklang.</li><li>Umumiy sharhlar uchun v002, xizmatlar uchun v003 modelini sinang.</li><li>Baholarni solishtiring. Haftalik hisobotda mavzularni tekshiring.</li></ol>
+<p class="helpnote">Mavzular kesishishi mumkin. Kinoya, aralash tillar va noaniq baholar inson tekshiruvini talab qiladi.</p><small>Yordam uchun <kbd>?</kbd>, yopish uchun <kbd>Esc</kbd>.</small></dialog>
+<div class="toast" role="status"></div><div id="workspace" tabindex="-1"></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:18px"><a class="btn" href="trends.html">Haftalik biznes hisoboti ↗</a><b>Umumiy model · v002</b><a class="btn" href="service/index.html">Xizmatlar modelini sinash ↗</a></div><div class="columns">
         <article class="panel">
           <div class="panel-head">
@@ -81,6 +71,6 @@ Buyurtmam kech keldi, xizmatdan mamnun emasman.</textarea
           mumkin.
         </p>
       </article>
-    </main>
+    <footer>Sharhlar brauzeringizda tahlil qilinadi.</footer></main>
   </body>
 </html>
