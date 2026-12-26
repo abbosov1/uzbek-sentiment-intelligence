@@ -1,4 +1,5 @@
 import {$,html,action,notice,esc,table,stat,csv,readCSV,plot,pct} from './tools.js'
+import {audit,classes} from './review.mjs'
 const worker=new Worker('service/worker.js'),pending=new Map()
 let seq=0,report=[]
 worker.onmessage=({data})=>{const pair=pending.get(data.id);if(!pair)return;pending.delete(data.id);data.error?pair[1](Error(data.error)):pair[0](data.result)}
@@ -50,10 +51,22 @@ $('#analyse').onclick=action(async()=>{
  const queue=report.map((row,index)=>({...row,index})).sort((a,b)=>Number(b.review)-Number(a.review)||a.confidence-b.confidence)
  const review=document.createElement('section')
  review.className='panel stack';review.id='auditQueue'
- review.innerHTML=`<h2>Qo‘lda tekshirish</h2><small>Avval tekshiruv talab qilingan gaplar chiqadi. O‘zgartirishlar alohida CSV faylga yoziladi. Qayta tahlildan oldin saqlang. Model va yuqoridagi hisobot o‘zgarmaydi.</small><p id="reviewCount" role="status"></p><blockquote id="quote"></blockquote><div class="row" id="reviewActions"></div><div class="row"><button id="back" class="sm light">Oldingi</button><button id="next" class="sm light">Keyingi</button><button id="corrections">Tekshirilganlar · CSV</button></div>`
+ review.innerHTML=`<h2>Qo‘lda tekshirish</h2><small>Avval tekshiruv talab qilingan gaplar chiqadi. O‘zgartirishlar alohida CSV faylga yoziladi. Qayta tahlildan oldin saqlang. Model va yuqoridagi hisobot o‘zgarmaydi.</small><details id="reviewStats"><summary>Qo‘lda tekshirilgan gaplar bo‘yicha natija</summary>
+ <div id="reviewDetails"></div>
+ <small>Navbatda avval ishonchi past gaplar turadi. Ushbu baholar barcha sharhlar sifatini ifodalamaydi. Macro F1 uchun uchala toifa ham qo‘lda belgilanishi kerak.</small></details><p id="reviewCount"  role="status"></p><blockquote id="quote"></blockquote><div class="row" id="reviewActions"></div><div class="row"><button id="back" class="sm light">Oldingi</button><button id="next" class="sm light">Keyingi</button><button id="corrections">Tekshirilganlar · CSV</button></div>`
  $('#report').prepend(review)
  let at=0
  const approved=new Map()
+ function showAudit(){
+  const {matrix,scores,count,correct,coverage,macroF1}=audit(report,approved)
+  const rate=x=>x===null?'—':pct(x,2)
+  html('#reviewDetails',count?
+    `<p>Qamrov ${pct(coverage)} · Mos ${correct} / ${count} · Macro F1 ${rate(macroF1)}</p>`
+    +table(['Inson ↓ / Model →',...classes],matrix.map((row,i)=>[classes[i],...row]))
+    +table(['Baho','Soni','Precision','Recall','F1'],scores.map(s=>[s.label,s.actual,rate(s.precision),rate(s.recall),rate(s.f1)]))
+    :'Avval kamida bitta gapni baholang.')
+ }
+ showAudit()
  function showReview(){
   const r=queue[at]
   $('#reviewCount').textContent=(at+1)+' / '+queue.length+' · Model '+r.label+' · '+pct(r.confidence)+' · Tanlov '+(approved.get(r.index)||'—')+' · Tekshirildi '+approved.size
@@ -63,7 +76,7 @@ $('#analyse').onclick=action(async()=>{
  }
  for(const [key,label] of [['POS','Ijobiy'],['NEU','Betaraf'],['NEG','Salbiy']]){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.decision=key
-  b.onclick=()=>{approved.set(queue[at].index,key);at=Math.min(queue.length-1,at+1);showReview()}
+  b.onclick=()=>{approved.set(queue[at].index,key);showAudit();at=Math.min(queue.length-1,at+1);showReview()}
   $('#reviewActions').append(b)
  }
  $('#next').onclick=()=>{at++;showReview()}

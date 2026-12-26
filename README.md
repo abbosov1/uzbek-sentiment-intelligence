@@ -68,3 +68,13 @@ USI_TEST_URL=http://127.0.0.1:8765 .venv/bin/python -m unittest discover -s back
 ## Keyingi versiya
 
 Hozirgi versiya uch klassli sentimentni baholaydi. Keyingi tadqiqot uchun ajratilgan ichki 1 800 nomzodni ikki annotator bilan belgilash, ayniqsa tibbiy xizmat va inkorli sharhlarda xatoni kamaytirish, so‘ng o‘sha mustaqil to‘plamda yangi versiyani taqqoslash rejalashtirilgan. Aspect va emotion tahlili master-spetsifikatsiyada keyingi bosqichlar sifatida turadi. [Master-spetsifikatsiya](docs/PROJECT_SPEC.md)
+
+## Inson va model baholarini solishtirish
+
+Haftalik hisobotda uchala toifani qo‘lda belgilang. “Qo‘lda tekshirilgan gaplar bo‘yicha natija” ichida qamrov, xatolar matritsasi, precision, recall va Macro F1 chiqadi. Fikrni o‘zgartirsangiz, eski baho almashtiriladi.
+
+Tekshiruv navbatida avval noaniq gaplar chiqadi. Tanlangan qism butun korpus sifatini ko‘rsatmaydi. Avvalgi hisobot va model o‘zgarmaydi. Tekshirilgan gaplarni qayta tahlildan oldin CSV faylga saqlang.
+
+```bash
+node --test test_review.mjs
+```
