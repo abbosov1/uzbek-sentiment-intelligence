@@ -131,6 +131,18 @@ def run(url):
         )
         assert review["status"] == "NEEDS_REVIEW"
         assert review["review_messages"]
+        # Actual packaged worker, using the release model, not mocked review output.
+        from ml.src.review import MESSAGES
+        negation_cases = ["Xizmat sifati yo‘q.", "Mahsulot yo\'q.", "Хизмат йўқ.", "Siz avvalgidek yaxshi emassiz.", "Gap yo‘q, juda yaxshi!"]
+        for text in negation_cases:
+            client = page.evaluate(\'(text)=>request("single",{text})\', text)
+            assert client["status"] == "NEEDS_REVIEW", text
+            assert MESSAGES["negation"] in client["review_messages"], text
+            if text != "Хизмат йўқ.":
+                server = predictor().predict([text])[0]
+                assert server["label"] == client["label"], text
+                assert abs(server["confidence"] - client["confidence"]) < 1e-5, text
+        assert (ROOT / "infrastructure/space/worker.js").read_bytes() == (ROOT / "webapp/worker.js").read_bytes() == (ROOT / "webapp/service/worker.js").read_bytes()
         big = {
             "name": "large.csv",
             "mimeType": "text/csv",
