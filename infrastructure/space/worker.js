@@ -192,8 +192,9 @@ function infer(original) {
   )
     reasons.push("contrast");
   if (
+    /(?<![\p{L}\p{N}_])(?:yo[\x27‘’ʻʼ`´]q|йўқ)(?![\p{L}\p{N}_])/iu.test(original) ||
     (text.match(/[\p{L}]+/gu) || []).some((word) =>
-      /^(?:emas(?:man|miz)?|[\p{L}]*(?:madim|madi|maydi|magan))$/iu.test(word),
+      /^(?:emas(?:man|san|miz|siz)?|[\p{L}]*(?:madim|madi|maydi|magan))$/iu.test(word),
     )
   )
     reasons.push("negation");
