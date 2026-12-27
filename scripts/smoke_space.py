@@ -135,7 +135,7 @@ def run(url):
         from ml.src.review import MESSAGES
         negation_cases = ["Xizmat sifati yo‘q.", "Mahsulot yo\'q.", "Хизмат йўқ.", "Siz avvalgidek yaxshi emassiz.", "Gap yo‘q, juda yaxshi!"]
         for text in negation_cases:
-            client = page.evaluate(\'(text)=>request("single",{text})\', text)
+            client = page.evaluate('(text)=>request("single",{text})', text)
             assert client["status"] == "NEEDS_REVIEW", text
             assert MESSAGES["negation"] in client["review_messages"], text
             if text != "Хизмат йўқ.":
