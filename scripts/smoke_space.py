@@ -77,6 +77,13 @@ def run(url):
         page.locator("#text").fill(texts[0])
         page.locator("#go").click()
         expect(page.locator("#result .badge")).to_have_text("Ijobiy")
+        # Editing/clearing a review must not leave a prior prediction attached.
+        page.locator("#text").fill("Yetkazish kechikdi.")
+        expect(page.locator("#result .badge")).to_have_count(0)
+        page.locator("#text").fill("")
+        page.locator("#go").click()
+        expect(page.locator("#singleError")).to_contain_text("1–5 000")
+        expect(page.locator("#result .badge")).to_have_count(0)
         workbook = Workbook()
         workbook.active.append(["matn"])
         for t in texts[:12]:
@@ -108,6 +115,29 @@ def run(url):
                 else:
                     with open(path, encoding="utf-8-sig") as f:
                         assert len(list(csv.reader(f))) == 13
+        # Actual release model and UI: changing columns requires a new batch,
+        # never exporting the earlier column as if it belonged to the selection.
+        two_columns = {
+            "name": "ikki-ustun.csv",
+            "mimeType": "text/csv",
+            "buffer": "matn,izoh\nBirinchi sharh yaxshi,Ikkinchi sharh yomon\n".encode(),
+        }
+        page.locator("#file").set_input_files(two_columns)
+        expect(page.locator("#status")).to_have_text("1 qator tayyor.")
+        page.locator("#batch").click()
+        expect(page.locator("#preview tr")).to_have_count(2)
+        expect(page.locator("#preview")).to_contain_text("Birinchi sharh yaxshi")
+        page.locator("#column").select_option("izoh")
+        expect(page.locator("#preview tr")).to_have_count(0)
+        expect(page.locator("#csv")).to_be_disabled()
+        expect(page.locator("#xlsx")).to_be_disabled()
+        page.locator("#batch").click()
+        expect(page.locator("#preview")).to_contain_text("Ikkinchi sharh yomon")
+        with page.expect_download(timeout=60000) as dl:
+            page.locator("#csv").click()
+        with open(dl.value.path(), encoding="utf-8-sig") as f:
+            rows = list(csv.reader(f))
+            assert len(rows) == 2 and rows[1][1] == "Ikkinchi sharh yomon"
         for csv_text, expected in [
             ('matn\n""', [""]),
             (
@@ -163,7 +193,7 @@ def run(url):
         check_review_ui(browser)
         browser.close()
     print(
-        "14 input probabilities matched. CSV/XLSX imports and exports, cancellation, restart and review messages passed."
+        "14 input probabilities matched. CSV/XLSX imports and exports, result provenance, cancellation, restart and review messages passed."
     )
 
 

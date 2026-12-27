@@ -3,7 +3,8 @@ const $ = (id) => document.getElementById(id),
   w = new Worker("./worker.js"),
   waiting = new Map(),
   names = { POS: "Ijobiy", NEG: "Salbiy", NEU: "Neytral", INVALID: "Yaroqsiz" };
-let seq = 0;
+let seq = 0, singleRevision = 0, batchRevision = 0;
+let singleBusy = false, batchBusy = false;
 function request(action, data = {}) {
   const id = ++seq;
   return new Promise((resolve, reject) => {
@@ -30,11 +31,25 @@ function element(tag, txt, cls) {
   return el;
 }
 const pct = (v) => (100 * v).toFixed(1) + "%";
-$("go").onclick = async () => {
-  $("go").disabled = true;
+function clearSingle(message = "Sharhni kiritib, “Tahlil qilish”ni bosing.") {
+  $("result").className = "empty";
+  $("result").textContent = message;
   $("singleError").textContent = "";
+}
+$("text").oninput = () => {
+  singleRevision++;
+  clearSingle();
+};
+$("go").onclick = async () => {
+  if (singleBusy || batchBusy) return;
+  singleBusy = true;
+  $("go").disabled = true;
+  const revision = ++singleRevision, text = $("text").value;
+  const current = () => revision === singleRevision && text === $("text").value;
+  clearSingle("Tahlil qilinmoqda…");
   try {
-    const r = await request("single", { text: $("text").value });
+    const r = await request("single", { text });
+    if (!current()) return;
     const d = $("result");
     d.className = "";
     d.replaceChildren(
@@ -60,14 +75,28 @@ $("go").onclick = async () => {
         ),
       );
   } catch (e) {
-    $("singleError").textContent = e.message;
+    if (current()) {
+      clearSingle();
+      $("singleError").textContent = e.message;
+    }
   } finally {
-    $("go").disabled = false;
+    singleBusy = false;
+    $("go").disabled = batchBusy;
   }
 };
-$("file").onchange = async () => {
-  for (const id of ["csv", "xlsx", "batch", "column"]) $(id).disabled = true;
+function clearBatch() {
+  batchRevision++;
   $("preview").replaceChildren();
+  $("csv").disabled = $("xlsx").disabled = true;
+}
+$("column").onchange = () => {
+  clearBatch();
+  $("status").textContent = "Yangi ustunni tahlil qiling.";
+};
+$("file").onchange = async () => {
+  clearBatch();
+  for (const id of ["batch", "column"]) $(id).disabled = true;
+  $("column").replaceChildren();
   $("status").textContent = "";
   try {
     const file = $("file").files[0];
@@ -93,6 +122,10 @@ $("cancel").onclick = async () => {
   }
 };
 $("batch").onclick = async () => {
+  if (batchBusy || $("batch").disabled) return;
+  batchBusy = true;
+  clearBatch();
+  $("status").textContent = "Tahlil boshlanmoqda…";
   $("cancel").hidden = false;
   $("cancel").disabled = false;
   for (const id of ["csv", "xlsx", "column", "go"]) $(id).disabled = true;
@@ -128,25 +161,26 @@ $("batch").onclick = async () => {
   } catch (e) {
     $("status").textContent = e.message;
   } finally {
-    $("batch").disabled =
-      $("file").disabled =
-      $("column").disabled =
-      $("go").disabled =
-        false;
+    batchBusy = false;
+    $("batch").disabled = $("file").disabled = $("column").disabled = false;
+    $("go").disabled = singleBusy;
     $("cancel").hidden = true;
   }
 };
 for (const fmt of ["csv", "xlsx"])
   $(fmt).onclick = async () => {
+    if ($(fmt).disabled) return;
+    const revision = batchRevision;
     try {
       const blob = await request("export", { format: fmt });
+      if (revision !== batchRevision) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "sentiment." + fmt;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     } catch (e) {
-      $("status").textContent = e.message;
+      if (revision === batchRevision) $("status").textContent = e.message;
     }
   };
 fetch("./model.json")
