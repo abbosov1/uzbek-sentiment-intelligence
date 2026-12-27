@@ -4,7 +4,7 @@ import re
 
 CONTRAST = re.compile(r"\b(?:lekin|ammo|biroq|but|но|однако)\b", re.IGNORECASE)
 NEGATION = re.compile(
-    r"\b(?:emas(?:man|miz)?|\w*(?:madim|madi|maydi|magan))\b", re.IGNORECASE
+    r"\b(?:yo[\x27‘’ʻʼ`´]q|йўқ|emas(?:man|san|miz|siz)?|\w*(?:madim|madi|maydi|magan))\b", re.IGNORECASE
 )
 MESSAGES = {
     "negation": "Matnda inkorli ifoda bor. Model uning ma’nosini xato baholashi mumkin.",

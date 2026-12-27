@@ -80,3 +80,16 @@ node --test test_review.mjs
 ```
 
 Tasodifiy tanlama rejimi: har hisobotdan ko‘pi bilan 100 ta gap tanlanadi, modelning ishonchi yoki bahosi tanlovga ta’sir qilmaydi. Tanlama to‘liq belgilanguncha model natijalari panelda yashiriladi. Tanlovlar muammoli gaplar navbatidan ajratilgan; CSV da rejim va seed saqlanadi. Tanlama yakunlanmaguncha solishtirish bahosi va eksport ochilmaydi. Bu yangi model sifati emas; kichik tanlama yoki oldindan ko‘rilgan model baholari xulosani cheklaydi.
+
+### Inkorli ifodalarni inson tekshiruviga yuborish (2026-12-27)
+
+Matnda `yo‘q` (turli apostroflar bilan), `йўқ`, `emassan` yoki `emassiz` kabi ifodalar bo‘lsa, server va brauzer inson tekshiruvini tavsiya qiladi. Bu avtomatik salbiy baho emas: masalan, «gap yo‘q» ijobiy fikr ham bo‘lishi mumkin. Model ehtimolliklari, klassi va vaznlari o‘zgarmaydi. Mualliflik regressiya misollari mustaqil real korpus sifatida ishlatilmaydi.
+
+Yangi mustaqil baholash uchun manbalar qayta tekshirildi:
+
+- [Kuriyozov va boshqalar (2019)](https://huggingface.co/datasets/elmurod1202/uzbek-sentiment-analysis/blob/main/README.md): 4 300 qo‘lda belgilangan Google Play sharhi, faqat ikki klass; muallif foydalanishni taklif qiladi, ammo standart dataset litsenziyasi va mirror huquq zanjiri noaniq.
+- [Mengliev 2025, v2](https://doi.org/10.17632/p58597ygp5.2): CC BY 4.0, 4 676 ikkilik gap, manba va mustaqil inson annotatsiya protokoli yetarlicha tasdiqlanmagan.
+- [LASQ](https://doi.org/10.1007/s44443-026-00701-x): 3 064 o‘zbekcha matnda ekspertlar tekshirgan aspektli anotatsiyalar; [repository](https://github.com/azhar520/LASQ) ildizida dataset litsenziyasi tasdiqlanmadi.
+- [Saidov v3](https://doi.org/10.17632/y2d5pcyrzz.3): sintetik gaplar, haqiqiy mijoz sharhi benchmarki emas.
+
+Bu nomzodlar yuklanmagan, yangi gold test sifatida ishlatilmagan. Yangi natija e’lon qilishdan oldin kelib chiqishi va qayta foydalanish huquqi tasdiqlangan, uch klassli mustaqil inson belgilari hamda trening va validatsiya matnlari bilan exact/near overlap auditi talab qilinadi. Avvalgi tashqi test natijasi yangi mustaqil benchmark emas.
