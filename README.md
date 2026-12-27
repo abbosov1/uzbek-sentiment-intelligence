@@ -78,3 +78,5 @@ Tekshiruv navbatida avval noaniq gaplar chiqadi. Tanlangan qism butun korpus sif
 ```bash
 node --test test_review.mjs
 ```
+
+Tasodifiy tanlama rejimi: har hisobotdan ko‘pi bilan 100 ta gap tanlanadi, modelning ishonchi yoki bahosi tanlovga ta’sir qilmaydi. Tanlama to‘liq belgilanguncha model natijalari panelda yashiriladi. Tanlovlar muammoli gaplar navbatidan ajratilgan; CSV da rejim va seed saqlanadi. Tanlama yakunlanmaguncha solishtirish bahosi va eksport ochilmaydi. Bu yangi model sifati emas; kichik tanlama yoki oldindan ko‘rilgan model baholari xulosani cheklaydi.

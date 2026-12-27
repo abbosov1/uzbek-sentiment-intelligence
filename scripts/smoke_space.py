@@ -4,12 +4,59 @@ import argparse
 import csv
 import io
 import os
+import threading
+from serve_web import Site, ThreadingHTTPServer
 from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from playwright.sync_api import expect, sync_playwright
 from ml.src.inference import predictor
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_review_ui(browser):
+    # Test the real trends page with deterministic mocked predictions, not model accuracy.
+    with ThreadingHTTPServer(("127.0.0.1", 0), Site) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            page = browser.new_page(viewport={"width":390,"height":844})
+            page.add_init_script("""window.Worker = class {
+                postMessage(data) {
+                    const text = data.text || "";
+                    queueMicrotask(() => this.onmessage({data:{id:data.id,result:{
+                        label:text.includes("qimmat")?"NEG":"POS", confidence:0.8,
+                        status:"PREDICTED"}}}));
+                }
+            };""")
+            page.goto(f"http://127.0.0.1:{server.server_port}/trends.html", timeout=30000)
+            page.locator("#analyse").click()
+            expect(page.locator("#auditQueue")).to_be_visible()
+            page.select_option("#reviewMode","sample")
+            expect(page.locator("#reviewCount")).to_contain_text("Model bahosi yashirilgan")
+            expect(page.locator("#report > .grid3")).to_be_hidden()
+            expect(page.locator("#corrections")).to_be_disabled()
+            count = int(page.locator("#reviewCount").inner_text().split(" / ")[1].split(" · ")[0])
+            page.locator('[data-decision="POS"]').click()
+            expect(page.locator("#reviewCount")).to_contain_text("Tekshirildi 1")
+            page.select_option("#reviewMode","priority")
+            expect(page.locator("#reviewCount")).to_contain_text("Tekshirildi 0")
+            page.select_option("#reviewMode","sample")
+            expect(page.locator("#reviewCount")).to_contain_text("Tekshirildi 1")
+            # Switching modes restarts the cursor; label each selected index.
+            for i in range(count):
+                page.locator('[data-decision="NEU"]').click()
+            expect(page.locator("#reviewCount")).to_contain_text(f"Tekshirildi {count}")
+            expect(page.locator("#report > .grid3")).to_be_visible()
+            expect(page.locator("#corrections")).to_be_enabled()
+            with page.expect_download() as dl:
+                page.locator("#corrections").click()
+            with open(dl.value.path(), encoding="utf-8-sig") as f:
+                rows = list(csv.DictReader(f))
+                assert len(rows) == count
+                assert all(r["review_mode"] == "sample" and r["sample_seed"] for r in rows)
+            page.close()
+        finally:
+            server.shutdown()
 
 
 def run(url):
@@ -101,6 +148,7 @@ def run(url):
         expect(page.locator("#status")).to_have_text("12 qator tayyor.")
         page.locator("#batch").click()
         expect(page.locator("#preview tr")).to_have_count(13)
+        check_review_ui(browser)
         browser.close()
     print(
         "14 input probabilities matched. CSV/XLSX imports and exports, cancellation, restart and review messages passed."

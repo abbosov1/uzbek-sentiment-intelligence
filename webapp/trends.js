@@ -1,5 +1,5 @@
 import {$,html,action,notice,esc,table,stat,csv,readCSV,plot,pct} from './tools.js'
-import {audit,classes} from './review.mjs'
+import {audit,classes,sampleIndices} from './review.mjs'
 const worker=new Worker('service/worker.js'),pending=new Map()
 let seq=0,report=[]
 worker.onmessage=({data})=>{const pair=pending.get(data.id);if(!pair)return;pending.delete(data.id);data.error?pair[1](Error(data.error)):pair[0](data.result)}
@@ -48,20 +48,24 @@ $('#analyse').onclick=action(async()=>{
  <div class="panel stack"><h2>Gaplar bo‘yicha baholar</h2>${table(['Sana','Matn','Mavzu','Baho','Ishonch'],report.slice(0,100).map(r=>[r.date,r.text.slice(0,120),r.topics,r.label,pct(r.confidence)]))}
  <div class="row"><button id="export">Barcha gaplar · CSV</button><button class="light" id="weekly">Haftalar · CSV</button></div></div>`)
 
- const queue=report.map((row,index)=>({...row,index})).sort((a,b)=>Number(b.review)-Number(a.review)||a.confidence-b.confidence)
+ const priorityQueue=report.map((row,index)=>({...row,index})).sort((a,b)=>Number(b.review)-Number(a.review)||a.confidence-b.confidence)
  const review=document.createElement('section')
  review.className='panel stack';review.id='auditQueue'
- review.innerHTML=`<h2>Qo‘lda tekshirish</h2><small>Avval tekshiruv talab qilingan gaplar chiqadi. O‘zgartirishlar alohida CSV faylga yoziladi. Qayta tahlildan oldin saqlang. Model va yuqoridagi hisobot o‘zgarmaydi.</small><details id="reviewStats"><summary>Qo‘lda tekshirilgan gaplar bo‘yicha natija</summary>
+ review.innerHTML=`<h2>Qo‘lda tekshirish</h2><label>Tekshirish usuli<select id="reviewMode"><option value="priority">Muammoli gaplar navbati</option><option value="sample">Tasodifiy tanlama · 100 tagacha</option></select></label><small id="reviewModeHelp"></small><details id="reviewStats"><summary>Qo‘lda tekshirilgan gaplar bo‘yicha natija</summary>
  <div id="reviewDetails"></div>
- <small>Navbatda avval ishonchi past gaplar turadi. Ushbu baholar barcha sharhlar sifatini ifodalamaydi. Macro F1 uchun uchala toifa ham qo‘lda belgilanishi kerak.</small></details><p id="reviewCount"  role="status"></p><blockquote id="quote"></blockquote><div class="row" id="reviewActions"></div><div class="row"><button id="back" class="sm light">Oldingi</button><button id="next" class="sm light">Keyingi</button><button id="corrections">Tekshirilganlar · CSV</button></div>`
+ <small>Macro F1 uchun uchala toifa ham qo‘lda belgilanishi kerak. Tanlama kichik bo‘lishi mumkin; bu kelajakdagi model sifatining kafolati emas.</small></details><p id="reviewCount"  role="status"></p><blockquote id="quote"></blockquote><div class="row" id="reviewActions"></div><div class="row"><button id="back" class="sm light">Oldingi</button><button id="next" class="sm light">Keyingi</button><button id="corrections">Tekshirilganlar · CSV</button></div>`
  $('#report').prepend(review)
  let at=0
- const approved=new Map()
+ const seed=crypto.getRandomValues(new Uint32Array(1))[0]
+ const sampleQueue=sampleIndices(report.length,seed).map(index=>({...report[index],index}))
+ const decisions={priority:new Map(),sample:new Map()}
+ let mode='priority',queue=priorityQueue,approved=decisions.priority
  function showAudit(){
   const {matrix,scores,count,correct,coverage,macroF1}=audit(report,approved)
   const rate=x=>x===null?'—':pct(x,2)
+  if(mode==='sample'&&count<queue.length){html('#reviewDetails','Tanlama to‘liq tekshirilgach model bilan solishtirish ko‘rsatiladi. '+count+' / '+queue.length);return}
   html('#reviewDetails',count?
-    `<p>Qamrov ${pct(coverage)} · Mos ${correct} / ${count} · Macro F1 ${rate(macroF1)}</p>`
+    `<p>${mode==='sample'?'Tasodifiy tanlama':'Muammoli gaplar'} · Butun hisobot qamrovi ${pct(coverage)} · Mos ${correct} / ${count} · Macro F1 ${rate(macroF1)}</p>`
     +table(['Inson ↓ / Model →',...classes],matrix.map((row,i)=>[classes[i],...row]))
     +table(['Baho','Soni','Precision','Recall','F1'],scores.map(s=>[s.label,s.actual,rate(s.precision),rate(s.recall),rate(s.f1)]))
     :'Avval kamida bitta gapni baholang.')
@@ -69,19 +73,31 @@ $('#analyse').onclick=action(async()=>{
  showAudit()
  function showReview(){
   const r=queue[at]
-  $('#reviewCount').textContent=(at+1)+' / '+queue.length+' · Model '+r.label+' · '+pct(r.confidence)+' · Tanlov '+(approved.get(r.index)||'—')+' · Tekshirildi '+approved.size
+  const reveal=mode==='priority'||approved.size===queue.length
+  $('#reviewCount').textContent=(at+1)+' / '+queue.length+(reveal?' · Model '+r.label+' · '+pct(r.confidence):' · Model bahosi yashirilgan')+' · Tanlov '+(approved.get(r.index)||'—')+' · Tekshirildi '+approved.size
   $('#quote').textContent=r.text
-  $('#corrections').disabled=!approved.size
+  $('#corrections').disabled=!approved.size||(mode==='sample'&&approved.size!==queue.length)
   $('#next').disabled=at===queue.length-1;$('#back').disabled=!at
  }
  for(const [key,label] of [['POS','Ijobiy'],['NEU','Betaraf'],['NEG','Salbiy']]){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.decision=key
-  b.onclick=()=>{approved.set(queue[at].index,key);showAudit();at=Math.min(queue.length-1,at+1);showReview()}
+  b.onclick=()=>{approved.set(queue[at].index,key);showMode();showAudit();at=Math.min(queue.length-1,at+1);showReview()}
   $('#reviewActions').append(b)
  }
  $('#next').onclick=()=>{at++;showReview()}
  $('#back').onclick=()=>{at--;showReview()}
- $('#corrections').onclick=()=>csv('checked.csv',[...approved].map(([i,manual])=>({sentence:i+1,...report[i],manual})))
+ $('#corrections').onclick=()=>csv('checked-'+mode+'.csv',[...approved].map(([i,manual])=>({sentence:i+1,...report[i],manual,review_mode:mode,sample_seed:mode==='sample'?seed:''})))
+ function showMode(){
+  $('#reviewModeHelp').textContent=mode==='sample'?'Tasodifiy tanlama (seed '+seed+'). Model baholari bu panelda barcha tanlangan gaplar belgilanguncha yashiriladi. Mustaqilroq baholash uchun avval model natijalariga qaramang.':'Avval ishonchi past yoki tekshirish talab qilingan gaplar chiqadi. Bu navbat butun hisobot sifatini ifodalamaydi. Tanlovlar alohida saqlanadi.'
+  // Hide model summaries while rating a sample, to reduce prediction anchoring.
+  for(const panel of $('#report').children)if(panel!==review)panel.hidden=mode==='sample'&&approved.size!==queue.length
+ }
+ $('#reviewMode').onchange=()=>{
+  mode=$('#reviewMode').value
+  queue=mode==='sample'?sampleQueue:priorityQueue
+  approved=decisions[mode];at=0;showMode();showAudit();showReview()
+ }
+ showMode()
  showReview()
 
  $('#weekly').onclick=()=>csv('weekly.csv',t.map(week=>({week,...weeks[week]})))
