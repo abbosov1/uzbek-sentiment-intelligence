@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {audit} from './webapp/review.mjs'
+import {audit,sampleIndices} from './webapp/review.mjs'
 const data=['POS','NEG','NEG','POS'].map(label=>Object.freeze({label}))
 test('Human labels and predicted labels use different axes',()=>{
   const a=audit(data,new Map([[0,'POS'],[1,'NEU'],[2,'NEG']]))
@@ -25,4 +25,17 @@ test('No estimates for missing classes or invalid labels',()=>{
   assert.equal(audit([],new Map()).macroF1,null)
   assert.throws(()=>audit(data,new Map([[0,'UNKNOWN']])))
   assert.throws(()=>audit(data,new Map([[5,'POS']])))
+})
+
+test('Fixed sampling is reproducible, independent of labels and confidence, and without replacement',()=>{
+  const seed=20261227,length=30
+  const a=sampleIndices(length,seed,12)
+  assert.deepEqual(a,sampleIndices(length,seed,12))
+  assert.equal(a.length,12)
+  assert.equal(new Set(a).size,12)
+  assert.ok(a.every(i=>i>=0&&i<length))
+  assert.notDeepEqual(a,sampleIndices(length,seed+1,12))
+  assert.deepEqual(sampleIndices(3,seed,100).sort((a,b)=>a-b),[0,1,2])
+  assert.deepEqual(sampleIndices(0,seed),[])
+  assert.throws(()=>sampleIndices(6001,seed))
 })
