@@ -93,3 +93,9 @@ Yangi mustaqil baholash uchun manbalar qayta tekshirildi:
 - [Saidov v3](https://doi.org/10.17632/y2d5pcyrzz.3): sintetik gaplar, haqiqiy mijoz sharhi benchmarki emas.
 
 Bu nomzodlar yuklanmagan, yangi gold test sifatida ishlatilmagan. Yangi natija e’lon qilishdan oldin kelib chiqishi va qayta foydalanish huquqi tasdiqlangan, uch klassli mustaqil inson belgilari hamda trening va validatsiya matnlari bilan exact/near overlap auditi talab qilinadi. Avvalgi tashqi test natijasi yangi mustaqil benchmark emas.
+
+### Brauzerda natijani kiritilgan matnga bog‘lash (2026-12-28)
+
+Matn o‘zgarsa, oldingi sentiment natijasi va xato xabari o‘chiriladi. Kechikkan javob boshqa matnga tegishli bo‘lsa, ko‘rsatilmaydi. Fayl yoki tanlangan ustun o‘zgarsa, eski jadval va eksport bloklanadi; qayta tahlil zarur. Bekor qilingan jarayonning tayyor qatorlari aynan shu fayl va ustun o‘zgarmaguncha eksport qilinishi mumkin.
+
+`node --test test_demo_state.mjs` statik demoning uchala kod nusxasini va kechiktirilgan worker javoblari bilan haqiqiy UI handlerlarini tekshiradi. Bu natijalarni noto‘g‘ri matn yoki ustunga bog‘lashni oldini oladi; model vaznlari, ehtimolliklari va sifat metrikalari o‘zgarmagan. Haqiqiy paketlangan brauzer smoke sinovida matnni tahrirlash, ikki ustunli CSV tahlili va ikkinchi ustunning eksporti ham alohida tekshiriladi.
