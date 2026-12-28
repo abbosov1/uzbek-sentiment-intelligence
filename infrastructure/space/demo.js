@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id),
   w = new Worker("./worker.js"),
   waiting = new Map(),
   names = { POS: "Ijobiy", NEG: "Salbiy", NEU: "Neytral", INVALID: "Yaroqsiz" };
+const statusNames = { PREDICTED: "Bashorat", NEEDS_REVIEW: "Tekshirish kerak", INVALID: "Yaroqsiz" };
 let seq = 0, singleRevision = 0, batchRevision = 0;
 let singleBusy = false, batchBusy = false;
 function request(action, data = {}) {
@@ -132,19 +133,23 @@ $("batch").onclick = async () => {
   $("batch").disabled = $("file").disabled = true;
   try {
     const d = await request("batch", { column: $("column").value });
-    $("status").textContent = Object.entries(d.totals)
+    const summary = Object.entries(d.totals)
       .map(([k, n]) => names[k] + " " + n)
-      .join(" · ");
+      .join(" · ") + " · " +
+      (Number.isInteger(d.reviewCount) && d.reviewCount >= 0 && d.reviewCount <= d.n
+        ? "Tekshirish kerak " + d.reviewCount
+        : "Tekshirish kerak soni mavjud emas");
+    $("status").textContent = summary;
     if (d.cancelled)
       $("status").textContent =
         "To‘xtatildi. " +
         d.n +
         " / " +
         d.total +
-        " qator tayyor. Natijani yuklab olish mumkin.";
+        " qator tayyor. Natijani yuklab olish mumkin. " + summary;
     const table = document.createElement("table"),
       head = table.createTHead().insertRow();
-    for (const v of ["Qator", "Matn", "Sentiment", "Ishonch"])
+    for (const v of ["Qator", "Matn", "Sentiment", "Ishonch", "Holat"])
       head.append(element("th", v));
     for (const row of d.preview) {
       const tr = table.insertRow();
@@ -153,6 +158,7 @@ $("batch").onclick = async () => {
         row[1],
         names[row[2]],
         row[3] === "" ? "—" : pct(row[3]),
+        statusNames[row[4]] || "Noma’lum",
       ])
         tr.append(element("td", v));
     }

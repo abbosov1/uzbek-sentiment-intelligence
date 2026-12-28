@@ -368,6 +368,7 @@ self.onmessage = async function (event) {
       const idx = dataset.header.indexOf(event.data.column);
       if (idx < 0) throw Error("Ustun topilmadi.");
       const totals = { POS: 0, NEG: 0, NEU: 0, INVALID: 0 };
+      let reviewCount = 0;
       running = true;
       cancelled = false;
       lastRows = [];
@@ -385,6 +386,7 @@ self.onmessage = async function (event) {
           r = { label: "INVALID", confidence: null, status: "INVALID" };
         }
         totals[r.label]++;
+        if (r.status === "NEEDS_REVIEW") reviewCount++;
         lastRows.push([
           i + 1,
           text,
@@ -397,6 +399,7 @@ self.onmessage = async function (event) {
       running = false;
       result = {
         totals,
+        reviewCount,
         n: lastRows.length,
         cancelled,
         total: dataset.rows.length,

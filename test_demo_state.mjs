@@ -91,7 +91,7 @@ function harness() {
 const prediction = { label: "POS", confidence: .8, probs: [.1,.1,.8], status: "NEEDS_REVIEW", review_messages: ["Tekshiring."] };
 function batchResult(text, cancelled = false) {
   return { totals: {POS: 1, NEG: 0, NEU: 0, INVALID: 0}, n: 1, total: cancelled ? 2 : 1,
-    cancelled, preview: [[1, text, "POS", .8]] };
+    cancelled, reviewCount: 1, preview: [[1, text, "POS", .8, "NEEDS_REVIEW"]] };
 }
 
 test("single valid output and review explanation stay intact", async () => {
@@ -228,4 +228,60 @@ test("single completing during batch does not re-enable the submit button", asyn
   h.respond("batch", { result: batchResult("Yaxshi") });
   await batch;
   assert.equal(h.get("go").disabled, false);
+});
+
+test("batch displays existing review status separately from prediction confidence and labels", async () => {
+  const h = harness();
+  await h.load();
+  const work = h.get("batch").onclick();
+  h.respond("batch", {result: {totals: {POS:1, NEG:0, NEU:1, INVALID:1},
+    n:3, total:3, cancelled:false, reviewCount:1,
+    preview: [[1,"Yaxshi","POS",.99,"PREDICTED"],
+      [2,"=1+1","NEU",.908,"NEEDS_REVIEW"],
+      [3,"","INVALID","","INVALID"]]}});
+  await work;
+  const rows = h.get("preview").children[0].children;
+  assert.deepEqual(rows[0].children[0].children.map(c => c.textContent),
+    ["Qator","Matn","Sentiment","Ishonch","Holat"]);
+  assert.deepEqual(rows[1].children.map(c => c.textContent), ["1","Yaxshi","Ijobiy","99.0%","Bashorat"]);
+  assert.deepEqual(rows[2].children.map(c => c.textContent), ["2","=1+1","Neytral","90.8%","Tekshirish kerak"]);
+  assert.deepEqual(rows[3].children.map(c => c.textContent), ["3","","Yaroqsiz","—","Yaroqsiz"]);
+  assert.equal(h.get("status").textContent, "Ijobiy 1 · Salbiy 0 · Neytral 1 · Yaroqsiz 1 · Tekshirish kerak 1");
+  h.column("izoh");
+  assert.equal(h.get("preview").children.length,0);
+  assert.equal(h.get("csv").disabled,true);
+  assert.equal(h.get("xlsx").disabled,true);
+  assert.doesNotMatch(h.get("status").textContent,/Tekshirish kerak/);
+});
+
+test("review count refers to all processed rows, not only fifteen preview rows, including cancelled partial batch", async () => {
+  const h = harness();
+  await h.load();
+  const work = h.get("batch").onclick();
+  h.respond("batch", {result:{
+    totals:{POS:15,NEG:0,NEU:16,INVALID:0}, n:31, total:100, cancelled:true, reviewCount:16,
+    preview:Array.from({length:15},(_,i)=>[i+1,"Yaxshi","POS",.99,"PREDICTED"]) }});
+  await work;
+  assert.equal(h.get("preview").children[0].children.length,16);
+  assert.doesNotMatch(h.get("preview").textContent,/Tekshirish kerak/);
+  assert.match(h.get("status").textContent,/To‘xtatildi\. 31 \/ 100 qator tayyor/);
+  assert.match(h.get("status").textContent,/Neytral 16 · Yaroqsiz 0 · Tekshirish kerak 16/);
+  assert.equal(h.get("csv").disabled,false);
+  assert.equal(h.get("xlsx").disabled,false);
+});
+
+test("mixed cached old worker response never invents a full review count from the preview", async () => {
+  const h = harness();
+  await h.load();
+  const fixture = {totals:{POS:1,NEG:0,NEU:1,INVALID:0}, n:2, total:2, cancelled:false,
+    preview:[[1,"Yaxshi","POS",.99,"PREDICTED"],[2,"=1+1","NEU",.908,"NEEDS_REVIEW"]]};
+  for (const reviewCount of [undefined, null, "1", -1, 2.5, 3]) {
+    const work = h.get("batch").onclick();
+    h.respond("batch", {result:{...fixture, reviewCount}});
+    await work;
+    assert.equal(h.get("status").textContent, "Ijobiy 1 · Salbiy 0 · Neytral 1 · Yaroqsiz 0 · Tekshirish kerak soni mavjud emas");
+    assert.match(h.get("preview").textContent,/90\.8%Tekshirish kerak/);
+    assert.equal(h.get("csv").disabled,false);
+    assert.equal(h.get("xlsx").disabled,false);
+  }
 });
