@@ -138,6 +138,75 @@ def run(url):
         with open(dl.value.path(), encoding="utf-8-sig") as f:
             rows = list(csv.reader(f))
             assert len(rows) == 2 and rows[1][1] == "Ikkinchi sharh yomon"
+        # Exact browser release: review status belongs beside confidence, and
+        # full processed count must include rows outside the 15-row preview.
+        review_texts = ['Xizmat a’lo, rahmat! "Juda yaxshi".',
+                        "Buyurtma kech keldi, juda yomon.",
+                        "Buyurtma 12-may kuni topshirildi.",
+                        "=1+1", ""] + ["=1+1"] * 15
+        expected = []
+        for text in review_texts:
+            if not text:
+                expected.append({"label": "INVALID", "confidence": "", "status": "INVALID"})
+            else:
+                expected.append(page.evaluate('(text)=>request("single",{text})', text))
+        assert expected[3]["status"] == "NEEDS_REVIEW"
+        assert expected[3]["confidence"] > .9
+        assert any(r["status"] == "PREDICTED" for r in expected)
+        review_count = sum(r["status"] == "NEEDS_REVIEW" for r in expected)
+        assert review_count > 15
+        stream = io.StringIO(newline="")
+        writer = csv.writer(stream, quoting=csv.QUOTE_ALL)
+        writer.writerow(["matn", "domen"])
+        writer.writerows((t, "sun’iy") for t in review_texts)
+        page.locator("#file").set_input_files({
+            "name": "review-status.csv", "mimeType": "text/csv",
+            "buffer": stream.getvalue().encode(),
+        })
+        expect(page.locator("#status")).to_have_text("20 qator tayyor.")
+        page.locator("#batch").click()
+        expect(page.locator("#preview tr")).to_have_count(16)
+        expect(page.locator("#status")).to_contain_text(f"Tekshirish kerak {review_count}")
+        expect(page.locator("#preview th")).to_have_text(["Qator", "Matn", "Sentiment", "Ishonch", "Holat"])
+        status_names = {"PREDICTED":"Bashorat", "NEEDS_REVIEW":"Tekshirish kerak", "INVALID":"Yaroqsiz"}
+        label_names = {"NEG":"Salbiy", "NEU":"Neytral", "POS":"Ijobiy", "INVALID":"Yaroqsiz"}
+        for i, prediction in enumerate(expected[:15], start=1):
+            confidence = prediction["confidence"]
+            cells = [str(i), review_texts[i-1], label_names[prediction["label"]],
+                     "—" if confidence == "" else f"{confidence*100:.1f}%",
+                     status_names[prediction["status"]]]
+            expect(page.locator("#preview tr").nth(i).locator("td")).to_have_text(cells)
+        # Check exports against the existing six columns and original worker
+        # predictions, including quoted content and an inert formula-like string.
+        for fmt in ("csv", "xlsx"):
+            with page.expect_download(timeout=60000) as dl:
+                page.locator("#" + fmt).click()
+            if fmt == "csv":
+                with open(dl.value.path(), encoding="utf-8-sig", newline="") as f:
+                    rows = list(csv.reader(f))
+            else:
+                with open(dl.value.path(), "rb") as f:
+                    sheet = load_workbook(f, read_only=True, data_only=False).active
+                    entries = list(sheet.rows)
+                    assert not any(c.data_type == "f" for row in entries for c in row)
+                    rows = [[c.value for c in row] for row in entries]
+            assert rows[0] == ["qator","matn","sentiment","ishonch","holat","model"]
+            assert len(rows) == len(review_texts) + 1
+            for i, (text, prediction) in enumerate(zip(review_texts,expected), start=1):
+                row = rows[i]
+                assert int(row[0]) == i
+                assert (row[1] or "") == ("'=1+1" if text == "=1+1" else text)
+                assert row[2] == prediction["label"] and row[4] == prediction["status"]
+                assert row[5] == "usi-cpu-v002"
+                if prediction["confidence"] == "":
+                    assert row[3] in ("", None)
+                else:
+                    assert abs(float(row[3]) - prediction["confidence"]) < 1e-12
+        page.locator("#column").select_option("domen")
+        expect(page.locator("#preview tr")).to_have_count(0)
+        expect(page.locator("#csv")).to_be_disabled()
+        expect(page.locator("#xlsx")).to_be_disabled()
+        expect(page.locator("#status")).not_to_contain_text("Tekshirish kerak")
         for csv_text, expected in [
             ('matn\n""', [""]),
             (
@@ -186,6 +255,13 @@ def run(url):
         page.locator("#cancel").click()
         expect(page.locator("#status")).to_contain_text("To‘xtatildi.", timeout=60000)
         expect(page.locator("#csv")).to_be_enabled()
+        with page.expect_download(timeout=60000) as dl:
+            page.locator("#csv").click()
+        with open(dl.value.path(), encoding="utf-8-sig") as f:
+            cancelled_rows = list(csv.DictReader(f))
+        cancelled_reviews = sum(row["holat"] == "NEEDS_REVIEW" for row in cancelled_rows)
+        expect(page.locator("#status")).to_contain_text(f"{len(cancelled_rows)} / 5000 qator tayyor")
+        expect(page.locator("#status")).to_contain_text(f"Tekshirish kerak {cancelled_reviews}")
         page.locator("#file").set_input_files(sample)
         expect(page.locator("#status")).to_have_text("12 qator tayyor.")
         page.locator("#batch").click()
