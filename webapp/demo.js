@@ -135,7 +135,10 @@ $("batch").onclick = async () => {
     const d = await request("batch", { column: $("column").value });
     const summary = Object.entries(d.totals)
       .map(([k, n]) => names[k] + " " + n)
-      .join(" · ") + " · Tekshirish kerak " + d.reviewCount;
+      .join(" · ") + " · " +
+      (Number.isInteger(d.reviewCount) && d.reviewCount >= 0 && d.reviewCount <= d.n
+        ? "Tekshirish kerak " + d.reviewCount
+        : "Tekshirish kerak soni mavjud emas");
     $("status").textContent = summary;
     if (d.cancelled)
       $("status").textContent =

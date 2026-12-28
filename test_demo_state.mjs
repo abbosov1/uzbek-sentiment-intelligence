@@ -269,3 +269,19 @@ test("review count refers to all processed rows, not only fifteen preview rows, 
   assert.equal(h.get("csv").disabled,false);
   assert.equal(h.get("xlsx").disabled,false);
 });
+
+test("mixed cached old worker response never invents a full review count from the preview", async () => {
+  const h = harness();
+  await h.load();
+  const fixture = {totals:{POS:1,NEG:0,NEU:1,INVALID:0}, n:2, total:2, cancelled:false,
+    preview:[[1,"Yaxshi","POS",.99,"PREDICTED"],[2,"=1+1","NEU",.908,"NEEDS_REVIEW"]]};
+  for (const reviewCount of [undefined, null, "1", -1, 2.5, 3]) {
+    const work = h.get("batch").onclick();
+    h.respond("batch", {result:{...fixture, reviewCount}});
+    await work;
+    assert.equal(h.get("status").textContent, "Ijobiy 1 · Salbiy 0 · Neytral 1 · Yaroqsiz 0 · Tekshirish kerak soni mavjud emas");
+    assert.match(h.get("preview").textContent,/90\.8%Tekshirish kerak/);
+    assert.equal(h.get("csv").disabled,false);
+    assert.equal(h.get("xlsx").disabled,false);
+  }
+});
