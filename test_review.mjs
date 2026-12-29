@@ -39,3 +39,61 @@ test('Fixed sampling is reproducible, independent of labels and confidence, and 
   assert.deepEqual(sampleIndices(0,seed),[])
   assert.throws(()=>sampleIndices(6001,seed))
 })
+
+import vm from 'node:vm'
+import {readFileSync} from 'node:fs'
+import {webcrypto} from 'node:crypto'
+const workerPaths=['infrastructure/space/worker.js','webapp/worker.js','webapp/service/worker.js']
+const added=String.raw` ||
+    /(^|[^\p{L}])(?:lekin|ammo|biroq)(?=$|[^\p{L}])/iu.test(text)`
+const pairs=[
+  ['Xizmat yaxshi lekin narxi qimmat.','Хизмат яхши лекин нархи қиммат.'],
+  ['Taom yaxshi, ammo narxi qimmat.','Таом яхши, аммо нархи қиммат.'],
+  ['Xizmat yaxshi, biroq sekin.','Хизмат яхши, бироқ секин.'],
+]
+const controls=[
+  'Xizmat yaxshi, narxi qimmat.','Хизмат яхши, нархи қиммат.',
+  'Таомни ёқтирмадим.','Хорошо, но дорого.','Хорошо, однако дорого.',
+  'Xizmat яхши lekin qimmat.','Xizmat яхши.','Qimmat emas.',
+  'Аммофос','123','Xizmat lekinlik emas.',
+]
+async function worker(source){
+  // Constant confident logits isolate the review rule from model uncertainty.
+  const b=new Float32Array(4*262144+3);b[b.length-1]=4
+  const messages=[]
+  const context={TextEncoder,TextDecoder,AbortSignal,crypto:webcrypto,setTimeout,Blob,
+    fetch:async path=>({ok:true,arrayBuffer:async()=>b.buffer,json:async()=>({
+      threshold:.5,review_messages:Object.fromEntries(
+        ['contrast','negation','mixed_script','low_confidence','no_letters'].map(x=>[x,x]))
+    })}),self:{postMessage:x=>messages.push(x)}}
+  vm.createContext(context);vm.runInContext(source,context)
+  return async(text)=>{
+    messages.length=0
+    await context.self.onmessage({data:{action:'single',text,id:1}})
+    assert.equal(messages.length,1);assert.ok(!messages[0].error,messages[0].error)
+    return JSON.parse(JSON.stringify(messages[0].result))
+  }
+}
+test('All shipped worker sources retain prediction and review parity except Cyrillic contrast',async()=>{
+  const source=readFileSync(workerPaths[0],'utf8')
+  assert.equal(source.split(added).length,2,'expected exactly one normalized contrast check')
+  for(const path of workerPaths){
+    const current=readFileSync(path,'utf8')
+    assert.equal(current,source,path)
+    const before=await worker(current.replace(added,'')),after=await worker(current)
+    for(const text of [...pairs.flat(),...controls]){
+      const a=await before(text),b=await after(text)
+      assert.deepEqual([a.label,a.confidence,a.probs],[b.label,b.confidence,b.probs],text)
+      if(pairs.some(pair=>pair[1]===text)){
+        assert.equal(a.status,'PREDICTED',text)
+        assert.equal(b.status,'NEEDS_REVIEW',text)
+        assert.deepEqual(b.review_messages,['contrast'],text)
+      }else assert.deepEqual(a,b,text)
+    }
+    for(const [latin,cyrillic] of pairs) assert.deepEqual(await after(latin),await after(cyrillic))
+    assert.deepEqual((await after(controls[2])).review_messages,['negation'])
+    assert.deepEqual((await after(controls[3])).review_messages,['contrast'])
+    assert.deepEqual((await after(controls[5])).review_messages,['mixed_script','contrast'])
+    assert.deepEqual((await after(controls[8])).review_messages,[])
+  }
+})

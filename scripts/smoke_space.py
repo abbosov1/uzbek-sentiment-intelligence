@@ -143,13 +143,15 @@ def run(url):
         review_texts = ['Xizmat a’lo, rahmat! "Juda yaxshi".',
                         "Buyurtma kech keldi, juda yomon.",
                         "Buyurtma 12-may kuni topshirildi.",
-                        "=1+1", ""] + ["=1+1"] * 15
+                        "=1+1", "", "Xizmat yaxshi lekin narxi qimmat.",
+                        "Хизмат яхши лекин нархи қиммат."] + ["=1+1"] * 13
         expected = []
         for text in review_texts:
             if not text:
                 expected.append({"label": "INVALID", "confidence": "", "status": "INVALID"})
             else:
                 expected.append(page.evaluate('(text)=>request("single",{text})', text))
+        assert expected[5] == expected[6] and expected[6]["status"] == "NEEDS_REVIEW"
         assert expected[3]["status"] == "NEEDS_REVIEW"
         assert expected[3]["confidence"] > .9
         assert any(r["status"] == "PREDICTED" for r in expected)
@@ -232,6 +234,26 @@ def run(url):
         assert review["review_messages"]
         # Actual packaged worker, using the release model, not mocked review output.
         from ml.src.review import MESSAGES
+        contrast_pairs = [
+            ("Xizmat yaxshi lekin narxi qimmat.", "Хизмат яхши лекин нархи қиммат."),
+            ("Taom yaxshi, ammo narxi qimmat.", "Таом яхши, аммо нархи қиммат."),
+            ("Xizmat yaxshi, biroq sekin.", "Хизмат яхши, бироқ секин."),
+        ]
+        for latin, cyrillic in contrast_pairs:
+            a = page.evaluate('(text)=>request("single",{text})', latin)
+            b = page.evaluate('(text)=>request("single",{text})', cyrillic)
+            assert a == b, (latin, cyrillic, a, b)
+            assert b["status"] == "NEEDS_REVIEW"
+            assert MESSAGES["contrast"] in b["review_messages"]
+        for text, contrast in [
+            ("Хизмат яхши, нархи қиммат.", False),
+            ("Аммофос", False),
+            ("Хорошо, но дорого.", True),
+            ("Хорошо, однако дорого.", True),
+            ("Xizmat яхши lekin qimmat.", True),
+        ]:
+            client = page.evaluate('(text)=>request("single",{text})', text)
+            assert (MESSAGES["contrast"] in client["review_messages"]) == contrast, text
         negation_cases = ["Xizmat sifati yo‘q.", "Mahsulot yo\'q.", "Хизмат йўқ.", "Siz avvalgidek yaxshi emassiz.", "Gap yo‘q, juda yaxshi!"]
         for text in negation_cases:
             client = page.evaluate('(text)=>request("single",{text})', text)
