@@ -188,7 +188,8 @@ function infer(original) {
   if (
     /(^|[^\p{L}])(?:lekin|ammo|biroq|but|но|однако)(?=$|[^\p{L}])/iu.test(
       original,
-    )
+    ) ||
+    /(^|[^\p{L}])(?:lekin|ammo|biroq)(?=$|[^\p{L}])/iu.test(text)
   )
     reasons.push("contrast");
   if (
