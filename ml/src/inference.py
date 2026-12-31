@@ -10,7 +10,7 @@ import numpy as np
 from scipy.special import softmax
 
 from ml.src.features import counts, tfidf
-from ml.src.text import prepare
+from ml.src.text import prepare, phone_review_text
 from ml.src.review import review_reasons, MESSAGES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,12 +35,13 @@ class Predictor:
     def predict(self, texts):
         if not texts:
             return []
+        texts = list(texts)
         start = time.perf_counter()
         prepared = [prepare(t) for t in texts]
         matrix = tfidf(counts([v[0] for v in prepared]), self.idf)
         prob = softmax(matrix @ self.weights.T + self.bias, axis=1)
         results = []
-        for (text, lang, script), p in zip(prepared, prob):
+        for original, (text, lang, script), p in zip(texts, prepared, prob):
             label = self.meta["labels"][p.argmax()]
             reasons = review_reasons(
                 text,
@@ -48,6 +49,7 @@ class Predictor:
                 script,
                 float(p.max()),
                 self.meta["threshold"],
+                cue_text=phone_review_text(original) if script == "mixed" else None,
             )
             results.append(
                 dict(

@@ -42,7 +42,7 @@ test('Fixed sampling is reproducible, independent of labels and confidence, and 
 
 import vm from 'node:vm'
 import {readFileSync} from 'node:fs'
-import {webcrypto} from 'node:crypto'
+import {webcrypto,createHash} from 'node:crypto'
 const workerPaths=['infrastructure/space/worker.js','webapp/worker.js','webapp/service/worker.js']
 const added=String.raw` ||
     /(^|[^\p{L}])(?:lekin|ammo|biroq)(?=$|[^\p{L}])/iu.test(text)`
@@ -95,5 +95,30 @@ test('All shipped worker sources retain prediction and review parity except Cyri
     assert.deepEqual((await after(controls[3])).review_messages,['contrast'])
     assert.deepEqual((await after(controls[5])).review_messages,['mixed_script','contrast'])
     assert.deepEqual((await after(controls[8])).review_messages,[])
+  }
+})
+
+test('phone mask never suppresses existing Cyrillic review cues or changes model outputs',async()=>{
+  const current=readFileSync(workerPaths[0],'utf8')
+  const start=current.indexOf('  // The model keeps the original [telefon] mask.')
+  const end=current.indexOf('  return {\n    label',start)
+  assert.ok(start>0&&end>start)
+  const old=current.slice(0,start)+"  if (\n    /(^|[^\\p{L}])(?:lekin|ammo|biroq|but|но|однако)(?=$|[^\\p{L}])/iu.test(\n      original,\n    ) ||\n    /(^|[^\\p{L}])(?:lekin|ammo|biroq)(?=$|[^\\p{L}])/iu.test(text)\n  )\n    reasons.push(\"contrast\");\n  if (\n    /(?<![\\p{L}\\p{N}_])(?:yo[\\x27‘’ʻʼ`´]q|йўқ)(?![\\p{L}\\p{N}_])/iu.test(original) ||\n    (text.match(/[\\p{L}]+/gu) || []).some((word) =>\n      /^(?:emas(?:man|san|miz|siz)?|[\\p{L}]*(?:madim|madi|maydi|magan))$/iu.test(word),\n    )\n  )\n    reasons.push(\"negation\");\n"+current.slice(end)
+  const bytes=Buffer.from(old)
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'28e8af6caf67228bd56417ce80248a854c8e4b31')
+  const cases=[["Мен мамнун эмасман. +998 00 000 00 00","negation"],["Хизматни ёқтирмадим. +998 00 000 00 00","negation"],["Хизмат яхши эмас. +998 00 000 00 00","negation"],["Хизмат ёмон, лекин тўлов осон. +998 00 000 00 00","contrast"],["+998 00 000 00 00эмасман.","negation"],["Мен +998 00 000 00 00 мамнун эмасман. +998 00 000 00 00","negation"],["Хизмат яхши эмас. +998\t00\n000 00 00","negation"]]
+  const unchanged=["Мен мамнун эмасман.","Мен мамнун эмасман. 123","Men mamnun emasman. +998 00 000 00 00","Хизмат йўқ. +998 00 000 00 00","Хизмат жуда яхши. +998 00 000 00 00","Хизмат эмасман. PDF +998 00 000 00 00","Хизмат эмасман. test@example.invalid +998 00 000 00 00","Хизмат эмасман. [telefon] +998 00 000 00 00","Хизмат эмасман. +998 00","Хизмат яхши. +998 00 000 00 00 12","Хизмат аммони яхши. +998 00 000 00 00","Хорошо, но дорого. +998 00 000 00 00","Хизмат яхши эмас. +998 00 000 00 000","=1+1"]
+  for(const path of workerPaths){
+    assert.equal(readFileSync(path,'utf8'),current)
+    const before=await worker(old),after=await worker(current)
+    for(const [text,cue] of cases){
+      const a=await before(text),b=await after(text)
+      assert.equal(a.status,'PREDICTED',text)
+      assert.equal(b.status,'NEEDS_REVIEW',text)
+      assert.deepEqual(a.review_messages,[],text)
+      assert.deepEqual(b.review_messages,[cue],text)
+      assert.deepEqual([a.label,a.confidence,a.probs],[b.label,b.confidence,b.probs],text)
+    }
+    for(const text of unchanged) assert.deepEqual(await before(text),await after(text),text)
   }
 })

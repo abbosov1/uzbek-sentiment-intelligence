@@ -16,7 +16,7 @@ MESSAGES = {
 }
 
 
-def review_reasons(text, language, script, confidence, threshold):
+def review_reasons(text, language, script, confidence, threshold, *, cue_text=None):
     reasons = []
     if confidence < threshold:
         reasons.append("low_confidence")
@@ -26,8 +26,8 @@ def review_reasons(text, language, script, confidence, threshold):
         reasons.append("mixed_script")
     elif language in {"ru", "unknown"}:
         reasons.append("language")
-    if NEGATION.search(text):
+    if NEGATION.search(text) or (cue_text and NEGATION.search(cue_text)):
         reasons.append("negation")
-    if CONTRAST.search(text):
+    if CONTRAST.search(text) or (cue_text and CONTRAST.search(cue_text)):
         reasons.append("contrast")
     return reasons

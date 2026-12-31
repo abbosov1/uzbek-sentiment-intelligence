@@ -88,3 +88,15 @@ def prepare(text):
     if language == "uz" and script == "cyrillic":
         clean = normalize(latinize(clean))
     return clean, language, script
+
+def phone_review_text(original):
+    """Supplement review evidence without modifying the prepared model text."""
+    if script_of(original) != "cyrillic":
+        return None
+    without_phone = PHONE.sub(" ", original)
+    if without_phone == original:
+        return None
+    clean, language, script = prepare(without_phone)
+    # Match the local phone-free language policy; only existing Uzbek
+    # Cyrillic normalization can supply this supplemental cue.
+    return clean if language == "uz" and script == "cyrillic" else None

@@ -1,5 +1,11 @@
 # Loyiha yangiliklari
 
+## 2026-12-31 · Telefon niqobi va kirillcha tekshiruv sababi
+
+Masalan, `Мен мамнун эмасман. +998 00 000 00 00` (sun’iy raqam): telefon niqobi oldingidek modelga beriladi, lekin inkor/qarama-qarshilikni tekshirishda faqat telefon o‘rniga bo‘sh joy qo‘yilgan alohida matn ishlatiladi. Asl matnda lotin harfi bo‘lsa, eski qoidalar saqlanadi. Lokal Python modelida avvalgi aralash yozuv ogohlantirishi ham saqlanadi va Fitrat tanigan o‘zbekcha kirill matnida qo‘shimcha sabab chiqadi.
+
+`node --test test_review.mjs test_demo_state.mjs`, `python -m unittest discover -s ml/tests -v` va `python -m scripts.smoke_phone_review` bilan tekshiring. Brauzer sinovi ikkala amaldagi modelning nazorat summali fayllarida eski/yangi natijalarni solishtiradi. Model vaznlari, xususiyatlar, ehtimolliklar va eksport ustunlari o‘zgarmaydi; eksport asl kiritilgan matnni saqlaydi, anonimlashtirilgan fayl emas. Bu model aniqligi bo‘yicha yangi baho emas. Shaxsiy kompyuterdagi HTML yangilanishi bajarilmagan.
+
 ## 2026-12-26 · Inson va model baholarini solishtirish
 
 Haftalik hisobotda uchala toifani qo‘lda belgilang. “Qo‘lda tekshirilgan gaplar bo‘yicha natija” ichida qamrov, xatolar matritsasi, precision, recall va Macro F1 chiqadi. Fikrni o‘zgartirsangiz, eski baho almashtiriladi.
