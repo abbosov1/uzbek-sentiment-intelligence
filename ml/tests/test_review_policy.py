@@ -37,3 +37,47 @@ class ReviewPolicy(unittest.TestCase):
                 self.assertEqual(old["label"], new["label"])
                 self.assertEqual(old["probabilities"], new["probabilities"])
                 print(f"{text}: {old['label']} {old['confidence']:.3f}; {old['status']} -> {new['status']}; negation reason added")
+
+    def test_phone_mask_does_not_hide_cyrillic_cue_in_local_review(self):
+        # Existing model; no new examples added to training.
+        from ml.src.text import prepare
+        phone = "+998 00 000 00 00"
+        targets = (
+            ("Мен мамнун эмасман.", "negation"),
+            ("Хизматни ёқтирмадим.", "negation"),
+            ("Хизмат яхши эмас.", "negation"),
+            ("Хизмат ёмон, лекин тўлов осон.", "contrast"),
+        )
+        texts = [t + " " + phone for t, _ in targets] + [
+            "Хизмат жуда яхши. " + phone,
+            "Хизмат яхши эмас. PDF " + phone,
+            "Хизмат яхши эмас. test@example.invalid " + phone,
+            "Хизмат яхши эмас. [telefon] " + phone,
+            "Men mamnun emasman. " + phone,
+            "Хизмат йўқ. " + phone,
+            "Хизмат яхши эмас. 123",
+        ]
+        model = predictor("usi-cpu-v002")
+        with patch("ml.src.inference.phone_review_text", return_value=None):
+            before = model.predict(texts)
+        after = model.predict(texts)
+        recovered = 0
+        for i, (old, new) in enumerate(zip(before, after)):
+            for field in ("label", "confidence", "probabilities", "language", "script", "model_version"):
+                self.assertEqual(old[field], new[field], (texts[i], field))
+            self.assertEqual(old["status"], new["status"], texts[i])
+            self.assertTrue(set(old["review_reasons"]) <= set(new["review_reasons"]), texts[i])
+            if i < len(targets):
+                cue = targets[i][1]
+                self.assertEqual(prepare(texts[i])[2], "mixed")
+                self.assertIn("mixed_script", new["review_reasons"])
+                phone_free = model.predict([targets[i][0]])[0]
+                if cue in phone_free["review_reasons"] and cue not in old["review_reasons"]:
+                    self.assertIn(cue, new["review_reasons"])
+                    recovered += 1
+                else:
+                    self.assertEqual(old["review_reasons"], new["review_reasons"])
+            else:
+                self.assertEqual(old["review_reasons"], new["review_reasons"])
+        self.assertGreater(recovered, 0, "actual Fitrat route must demonstrate a recovered cue")
+        print(f"Local v002 actual model: {recovered}/{len(targets)} specific cues recovered; generic mixed review and all raw predictions retained.")

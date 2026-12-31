@@ -185,17 +185,32 @@ function infer(original) {
     cyrillic = /[\u0400-\u052f]/u.test(original);
   if (!latin && !cyrillic) reasons.push("no_letters");
   if (latin && cyrillic) reasons.push("mixed_script");
+  // The model keeps the original [telefon] mask. For review cues only, a
+  // recognized phone must not make otherwise Cyrillic input appear mixed.
+  // Never remove genuine Latin text or change any model features.
+  const normalizedInput = !latin && cyrillic
+    ? original.normalize("NFC").trim().replace(/\s+/gu, " ")
+    : original;
+  const withoutPhone = !latin && cyrillic
+    ? normalizedInput.replace(/(?<!\d)\+?998(?:[ ()-]*\d){9}(?!\d)/gu, " ")
+    : normalizedInput;
+  const cueText = withoutPhone !== normalizedInput ? clean(withoutPhone) : text;
+
   if (
     /(^|[^\p{L}])(?:lekin|ammo|biroq|but|но|однако)(?=$|[^\p{L}])/iu.test(
       original,
     ) ||
-    /(^|[^\p{L}])(?:lekin|ammo|biroq)(?=$|[^\p{L}])/iu.test(text)
+    /(^|[^\p{L}])(?:lekin|ammo|biroq)(?=$|[^\p{L}])/iu.test(text) ||
+    (cueText !== text &&
+      /(^|[^\p{L}])(?:lekin|ammo|biroq)(?=$|[^\p{L}])/iu.test(cueText))
   )
     reasons.push("contrast");
   if (
     /(?<![\p{L}\p{N}_])(?:yo[\x27‘’ʻʼ`´]q|йўқ)(?![\p{L}\p{N}_])/iu.test(original) ||
-    (text.match(/[\p{L}]+/gu) || []).some((word) =>
-      /^(?:emas(?:man|san|miz|siz)?|[\p{L}]*(?:madim|madi|maydi|magan))$/iu.test(word),
+    (cueText === text ? [text] : [text, cueText]).some((value) =>
+      (value.match(/[\p{L}]+/gu) || []).some((word) =>
+        /^(?:emas(?:man|san|miz|siz)?|[\p{L}]*(?:madim|madi|maydi|magan))$/iu.test(word),
+      ),
     )
   )
     reasons.push("negation");
