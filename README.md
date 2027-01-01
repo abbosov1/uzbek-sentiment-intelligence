@@ -39,6 +39,8 @@ usi-cpu-v002 versiyasida trening to‘plami kengaytirildi. Avvalgi modelga nisba
 
 Ikki manbadan 656 515 ta yozuv tekshirildi. Production CPU modeli 379 321 ta korpus yozuvi va trening uchun yozilgan 378 ta qo‘shimcha misoldan o‘rgandi. Ichki 3 000 ta misolda accuracy **86.73%**, uch klassga teng vazn beruvchi Macro F1 **0.832**. Restoran va tibbiy xizmat haqidagi 1 800 ta tashqi misolda Macro F1 **0.588**. Bu domenlarda model ko‘proq ijobiy deb xato qiladi. Kinoya va inkorli matnda inson tekshiruvi ayniqsa muhim. [Model kartasi va taqqoslash](docs/MODEL_CARD.md) · [Korpus va inson belgilagan manbalar](docs/DATASET_CARD.md)
 
+Tashqi muvozanatli proksi testda v002 POS deb baholagan 847 misolning 370 tasi (43.68%) haqiqiy NEG yoki NEU; NEG va NEU recall har biri 297/600 (49.5%). V003 servis adapterining in-domain natijasi umumiy yoki mustaqil ustunlikni isbotlamaydi. [Xatolar, kalibratsiya va yangi mustaqil baholash mezoni](docs/MODEL_CARD.md#tashqi-test-xatolari-va-v003-dalil-chegarasi-2027-01-01).
+
 ## Tekshiruvlar
 
 CI frontend build, data/schema testlari, fayl hajmi, model versiyalari va retention regressiyalari, Compose, ikki workspace bilan API testlari va brauzer oqimlarini bajarishga sozlangan. Shu kompyuterda desktop va mobil viewport, Chromium va Firefox, CSV/XLSX import, qator xatolari, bekor qilish/qayta boshlash, barcha eksport formatlari va sessiyani tiklash tekshirildi. API va worker qayta ishga tushganda sessiya, fayl va navbatdagi 12 ta bashorat saqlangani sinovdan o‘tdi. [Avtomatlashtirilgan sinovlar](.github/workflows/verify.yml) · [Demo rasmlari](docs/demo/)

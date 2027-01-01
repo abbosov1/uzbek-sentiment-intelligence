@@ -1,5 +1,9 @@
 # Loyiha yangiliklari
 
+## 2027-01-01 · Sentiment modeli sifat dalillarining chegarasi
+
+Saqlangan tashqi confusion matritsasidan POS ustuni 157 + 213 + 477 = 847, shundan NEG/NEU 370 (43.68%). Bir xil oldingi va joriy v002 gold checksumida NEU precision va tashqi ECE/Brier yomonlashgani hujjatlashtirildi; v003 uchun faqat in-domain yig‘ma metrikalar bor, klass/domen, kalibratsiya va mustaqil split dalillari yetishmaydi. [Model kartasi](docs/MODEL_CARD.md#tashqi-test-xatolari-va-v003-dalil-chegarasi-2027-01-01) aniq hisobotlar va ikki annotatorli yangi muzlatilgan test mezonini beradi. Faqat manba hujjatlari; model, kod, ma’lumot, metrika fayllari va HF o‘zgarmadi. Lokal shaxsiy HTML nashri bu muhitda bajarilmagan.
+
 ## 2026-12-31 · Telefon niqobi va kirillcha tekshiruv sababi
 
 Masalan, `Мен мамнун эмасман. +998 00 000 00 00` (sun’iy raqam): telefon niqobi oldingidek modelga beriladi, lekin inkor/qarama-qarshilikni tekshirishda faqat telefon o‘rniga bo‘sh joy qo‘yilgan alohida matn ishlatiladi. Asl matnda lotin harfi bo‘lsa, eski qoidalar saqlanadi. Lokal Python modelida avvalgi aralash yozuv ogohlantirishi ham saqlanadi va Fitrat tanigan o‘zbekcha kirill matnida qo‘shimcha sabab chiqadi.
