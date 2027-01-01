@@ -35,6 +35,26 @@ Eng yuqori ehtimollik 0.50 dan past bo‘lsa model inson tekshiruvini so‘raydi
 
 30 ta diagnostik misol 10 toifani qamrab oladi. Issiq CPU modeliga 150 ta yakka murojaatda p50 4.5 ms, p95 5.3 ms o‘lchandi. Ushbu o‘lchovga tarmoq va PostgreSQL yozuvi kirmaydi. [Diagnostika va ishlash tezligi](../ml/reports/robustness.json)
 
+## Tashqi test xatolari va v003 dalil chegarasi (2027-01-01)
+
+Quyidagi hisoblar avvalgi o‘zgarmagan hisobotlardan olingan; yangi inference, annotatsiya yoki trening bajarilmadi. V002 tashqi test 1 800 ta muvozanatli jumla-proksi misoli (har klass 600; restoran va tibbiy xizmat 900 tadan), bir xil aspekt baholari bo‘lgan inson annotatsiyalaridan tanlangan. Bu tabiiy mijozlar oqimidagi klass ulushi emas.
+
+| Haqiqiy proksi klass | NEG bashorat | NEU bashorat | POS bashorat | Recall |
+|---|---:|---:|---:|---:|
+| NEG | 297 | 146 | 157 | 49.5% |
+| NEU | 90 | 297 | 213 | 49.5% |
+| POS | 50 | 73 | 477 | 79.5% |
+
+Model POS deb baholagan 847/1 800 (47.06%) misoldan 370/847 (43.68%) aslida NEG yoki NEU proksi klassiga tegishli (157 + 213). Shikoyatlarni faqat POS deb baholanmagan qatorlar orqali izlash shu testdagi 157/600 haqiqiy salbiy misolni yo‘qotadi. Restoranda 571/900, tibbiy xizmatda 500/900 to‘g‘ri tasniflangan; bu ikki sohada yangi mijoz oqimi uchun kafolat emas.
+
+Bir xil gold SHA-256 `e711e347d2d5c66e4b6162bc19211fa4cef606be0017cebb30097b413e9dc9f0` bilan v001 → v002 tashqi Macro F1 0.583379 → 0.588120 bo‘lgan, ammo NEU recall 297/600 bo‘lib qolgan, NEU precision 297/492 → 297/516 (60.37% → 57.56%), NEU F1 0.543956 → 0.532258. ECE (pastroq yaxshi) 0.120543 → 0.132341 va Brier 0.548142 → 0.557717 yomonlashgan. Ichki e-commerce bo‘limida 1 322/1 443 to‘g‘ri (91.61%), ammo Macro F1 0.600843; Uzum reytinglari faqat POS/NEG proksi sifatida xaritalangan va shu domenning klass supportlari hisobotda yo‘q. Bu haqiqiy uch klassli e-commerce sifati degani emas.
+
+[O‘zgarmas v002 tashqi hisobot](https://github.com/abbosov1/uzbek-sentiment-intelligence/blob/8227191503dd88f2ea6e16ce7dcc341d6ac7e3e0/ml/reports/external-evaluation.json) · [v001 tashqi hisobot](https://github.com/abbosov1/uzbek-sentiment-intelligence/blob/8227191503dd88f2ea6e16ce7dcc341d6ac7e3e0/ml/archive/usi-cpu-v001/external-evaluation.json) · [Ichki test va domenlar](https://github.com/abbosov1/uzbek-sentiment-intelligence/blob/8227191503dd88f2ea6e16ce7dcc341d6ac7e3e0/ml/reports/upgrade-comparison.json)
+
+Ixtiyoriy servis adapteri v003 (2 941 trening misoli, jumladan restoran sharhlari) manifestda 3 000 ichki misolda Macro F1 0.799325 va 1 800 tashqi servis misolida 0.738974 ko‘rsatadi; v002 manifestda mos ravishda 0.831650 va 0.588120. V003 servis baholashi README’da in-domain deb ta’riflangan. V003 manifestida review threshold 0.60, v002’da 0.50. Ushbu source revisionda v003 uchun klasslar/domenlar kesimidagi confusion va support, qator bo‘yicha bashorat/ehtimollik, gold checksum va mustaqil split/overlap dalili topilmadi. Bir xil qator soni bir xil qatorlarni, mustaqillikni yoki kalibratsiya yaxshilanganini isbotlamaydi. V003 umuman yaxshiroq yoki yomonroq, yoki NEG/NEU xatolari kamaygan degan xulosa qilinmaydi. [v003 manifest](https://github.com/abbosov1/uzbek-sentiment-intelligence/blob/8227191503dd88f2ea6e16ce7dcc341d6ac7e3e0/webapp/service/model.json) · [v002 manifest](https://github.com/abbosov1/uzbek-sentiment-intelligence/blob/8227191503dd88f2ea6e16ce7dcc341d6ac7e3e0/webapp/model.json) · [Servis modeli tavsifi](https://github.com/abbosov1/uzbek-sentiment-intelligence/blob/8227191503dd88f2ea6e16ce7dcc341d6ac7e3e0/webapp/README.md)
+
+Keyingi qabul mezoni: foydalanish huquqi va kelib chiqishi tasdiqlangan haqiqiy o‘zbekcha jumlalarni ikki mustaqil inson model javoblarini ko‘rmasdan NEG/NEU/POS qilib belgilaydi; haqiqiy neytral hamda salbiy sharhlar va tibbiy/xizmat domenlari alohida qamrab olinadi. Kelishmovchiliklar oldindan belgilangan adjudikatsiya qoidasida saqlanadi va hal qilinadi; aralash/noaniq fikrlar majburan neytral qilinmaydi. Ikkala model trening/validatsiya bilan exact/near-overlap auditi, ID/guruhlar, litsenziya, domen/klass supportlari, annotator kelishuvi va gold checksum inference’dan oldin muzlatiladi. Bir xil test qatorlari bo‘yicha confusion, precision/recall/F1, ehtimolliklar asosida ECE/Brier va har model review thresholdida risk/coverage, juft natija farqlari chiqariladi. Oldindan ochilgan testda threshold yoki model sozlanmaydi; yangi nomzod alohida dev/validation’da tanlanadi. Rezervdagi 1 800 ichki nomzod hali inson belgilari kutayotgan yozuvlar, tayyor gold emas.
+
 ## Qayta o‘qitish
 
 Repository ildizidan quyidagi buyruqlar bajariladi. Korpusni tayyorlash va modelni o‘qitish tayyor ilovani ishga tushirishdan mustaqil.
