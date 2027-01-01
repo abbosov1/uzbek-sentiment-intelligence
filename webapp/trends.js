@@ -1,7 +1,7 @@
 import {$,html,action,notice,esc,table,stat,csv,readCSV,plot,pct} from './tools.js'
 import {audit,classes,sampleIndices} from './review.mjs'
 const worker=new Worker('service/worker.js'),pending=new Map()
-let seq=0,report=[]
+let seq=0,revision=0
 worker.onmessage=({data})=>{const pair=pending.get(data.id);if(!pair)return;pending.delete(data.id);data.error?pair[1](Error(data.error)):pair[0](data.result)}
 worker.onerror=()=>{for(const [,pair] of pending)pair[1](Error('Model ochilmadi'));pending.clear()}
 function infer(text){return new Promise((resolve,reject)=>{pending.set(++seq,[resolve,reject]);worker.postMessage({id:seq,action:'single',text})})}
@@ -9,16 +9,30 @@ const groups={Yetkazish:/yetkaz|dostav|курьер|kuryer|достав|етка
 const sample='2026-12-07 Yetkazib berish yaxshi.\n2026-12-14 Xizmat juda yaxshi, lekin narxi qimmat.\n2026-12-16 Mahsulot sifati zo‘r.\n2026-12-21 Qadoq yirtilgan, yetkazib berish kechikdi.\n2026-12-22 Xodim juda xushmuomala.'
 html('#work',`<div class="panel stack"><div class="between"><h2>Sharhlar</h2><button id="sample" class="light sm">Namuna</button></div>
 <label>Har satrda bitta sharh · sana ixtiyoriy<textarea rows="6" id="comments">${sample}</textarea></label><label>CSV · date,text<input id="input" type="file" accept=".csv"></label>
-<small>2 000 ta sharhgacha, har birida dastlabki 1 200 belgi. Sanasiz sharhlarga bugungi sana beriladi.</small>
+<small>2 000 ta sharhgacha, har birida dastlabki 1 200 belgi. Sanasiz sharhlarga bugungi sana beriladi. Kirish o‘zgarsa, oldingi hisobot va tekshiruvlar o‘chadi; avval CSV saqlang.</small>
 <button id="analyse">Haftalik hisobot tuzish →</button></div><div class="stack" id="report"></div>`)
-$('#sample').onclick=()=>{$('#input').value='';$('#comments').value=sample}
-$('#comments').oninput=()=>$('#input').value=''
+function invalidate(){
+ revision++
+ html('#report','')
+ notice('Kirish o‘zgardi. Yangi hisobot tuzing.')
+}
+$('#sample').onclick=()=>{
+ if(!$('#input').files[0]&&$('#comments').value===sample)return
+ $('#input').value='';$('#comments').value=sample;invalidate()
+}
+$('#comments').oninput=()=>{$('#input').value='';invalidate()}
+$('#input').onchange=invalidate
 $('#analyse').onclick=action(async()=>{
- const f=$('#input').files[0]
- const raw=f?await readCSV(f,2000):$('#comments').value.trim().split(/\n/).filter(x=>x.trim()).map(s=>{
+ const run=++revision,f=$('#input').files[0],comments=$('#comments').value
+ const current=()=>run===revision&&f===$('#input').files[0]&&comments===$('#comments').value
+ const forCurrent=fn=>()=>{if(current())fn()}
+ html('#report','')
+ const report=[]
+ try{
+ const raw=f?await readCSV(f,2000):comments.trim().split(/\n/).filter(x=>x.trim()).map(s=>{
  const m=s.match(/^(\d{4}-\d\d-\d\d)[,; ]+(.+)/);return {text:m?m[2]:s,date:m?.[1]}})
+ if(!current())return
  if(!raw.length||raw.length>2000)throw Error('1–2000 ta sharh kiriting.')
- report=[];html('#report','')
  const topics={},weeks={},today=new Date().toLocaleDateString('sv-SE')
  for(const [i,row] of raw.entries()){
   if(!row.text?.trim())throw Error((i+1)+'-qatorda text ustuni bo‘sh')
@@ -32,6 +46,7 @@ $('#analyse').onclick=action(async()=>{
    if(report.length>=6000)throw Error('6 000 tagacha gapni birga tekshirish mumkin')
    const tags=Object.keys(groups).filter(k=>groups[k].test(text));if(!tags.length)tags.push('Boshqa')
    const r=await infer(text)
+   if(!current())return
    if(!['POS','NEG','NEU'].includes(r.label))continue
    for(let key of tags.concat([week])){
     const summary=key===week?weeks:topics
@@ -81,26 +96,27 @@ $('#analyse').onclick=action(async()=>{
  }
  for(const [key,label] of [['POS','Ijobiy'],['NEU','Betaraf'],['NEG','Salbiy']]){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.decision=key
-  b.onclick=()=>{approved.set(queue[at].index,key);showMode();showAudit();at=Math.min(queue.length-1,at+1);showReview()}
+  b.onclick=forCurrent(()=>{approved.set(queue[at].index,key);showMode();showAudit();at=Math.min(queue.length-1,at+1);showReview()})
   $('#reviewActions').append(b)
  }
- $('#next').onclick=()=>{at++;showReview()}
- $('#back').onclick=()=>{at--;showReview()}
- $('#corrections').onclick=()=>csv('checked-'+mode+'.csv',[...approved].map(([i,manual])=>({sentence:i+1,...report[i],manual,review_mode:mode,sample_seed:mode==='sample'?seed:''})))
+ $('#next').onclick=forCurrent(()=>{at++;showReview()})
+ $('#back').onclick=forCurrent(()=>{at--;showReview()})
+ $('#corrections').onclick=forCurrent(()=>csv('checked-'+mode+'.csv',[...approved].map(([i,manual])=>({sentence:i+1,...report[i],manual,review_mode:mode,sample_seed:mode==='sample'?seed:''}))))
  function showMode(){
   $('#reviewModeHelp').textContent=mode==='sample'?'Tasodifiy tanlama (seed '+seed+'). Model baholari bu panelda barcha tanlangan gaplar belgilanguncha yashiriladi. Mustaqilroq baholash uchun avval model natijalariga qaramang.':'Avval ishonchi past yoki tekshirish talab qilingan gaplar chiqadi. Bu navbat butun hisobot sifatini ifodalamaydi. Tanlovlar alohida saqlanadi.'
   // Hide model summaries while rating a sample, to reduce prediction anchoring.
   for(const panel of $('#report').children)if(panel!==review)panel.hidden=mode==='sample'&&approved.size!==queue.length
  }
- $('#reviewMode').onchange=()=>{
+ $('#reviewMode').onchange=forCurrent(()=>{
   mode=$('#reviewMode').value
   queue=mode==='sample'?sampleQueue:priorityQueue
   approved=decisions[mode];at=0;showMode();showAudit();showReview()
- }
+ })
  showMode()
  showReview()
 
- $('#weekly').onclick=()=>csv('weekly.csv',t.map(week=>({week,...weeks[week]})))
- $('#export').onclick=()=>csv('reviews.csv',report)
+ $('#weekly').onclick=forCurrent(()=>csv('weekly.csv',t.map(week=>({week,...weeks[week]}))))
+ $('#export').onclick=forCurrent(()=>csv('reviews.csv',report))
  notice('Hisobot tayyor.')
+ }catch(e){if(current())throw e}
 })

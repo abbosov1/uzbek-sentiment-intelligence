@@ -22,6 +22,8 @@ jobs:
       - run: node --test test_review.mjs test_demo_state.mjs
       - run: python -m playwright install --with-deps chromium firefox
       - run: python -m scripts.smoke_phone_review
+      - run: git fetch --no-tags --depth=1 origin cfa47016ef4092c87217538eadf29cca50856547
+      - run: python -m scripts.smoke_trends_state
       - run: sh scripts/start.sh
         env:
           WEB_STAGE: web_prebuilt
