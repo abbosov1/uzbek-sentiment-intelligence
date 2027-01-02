@@ -1,5 +1,11 @@
 # Loyiha yangiliklari
 
+## 2027-01-02 · Haftalik hisobotda kirish qamrovi
+
+Oldingi model chaqiruvlari va CSV natijalari saqlangan holda, har ishga tushirishda kesilgan sharhlar, bahosiz sharhlar, qisqa va toifasiz qismlar sanaladi. Qamrov jadvali nol baholi haftalarni ham ko‘rsatadi. Alohida `coverage.csv` eksporti mantiqiy sharh raqamini va `reviews.csv`dagi qism raqamlari oralig‘ini bog‘laydi. Salbiy ulush va audit tanlamasi asl sharhlar emas, baholangan qismlar bo‘yicha.
+
+10 ta sun’iy sharhda ikki yozuvdagi `lekin`/`лекин`, 4,5 va 3.5%, uzun matnning kesilgan davomi, qisqa va toifasiz qismlar tekshirildi. [WEB.md](WEB.md#haftalik-hisobot-qamrovi) eksport sxemasini tushuntiradi. `scripts.smoke_trends_state` haqiqiy Chromiumda avvalgi uch CSV va nazoratli model chaqiruvlarini solishtiradi. Bu yangi segmentatsiya yoki model aniqligi emas.
+
 ## 2027-01-01 · Sentiment modeli sifat dalillarining chegarasi
 
 Saqlangan tashqi confusion matritsasidan POS ustuni 157 + 213 + 477 = 847, shundan NEG/NEU 370 (43.68%). Bir xil oldingi va joriy v002 gold checksumida NEU precision va tashqi ECE/Brier yomonlashgani hujjatlashtirildi; v003 uchun faqat in-domain yig‘ma metrikalar bor, klass/domen, kalibratsiya va mustaqil split dalillari yetishmaydi. [Model kartasi](docs/MODEL_CARD.md#tashqi-test-xatolari-va-v003-dalil-chegarasi-2027-01-01) aniq hisobotlar va ikki annotatorli yangi muzlatilgan test mezonini beradi. Faqat manba hujjatlari; model, kod, ma’lumot, metrika fayllari va HF o‘zgarmadi. Lokal shaxsiy HTML nashri bu muhitda bajarilmagan.

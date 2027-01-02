@@ -27,7 +27,7 @@ window.Worker = class {
         window.trendRequests.push(data.text);
         const finish = (error = false) => this.onmessage({data:{
             id:data.id, ...(error ? {error:"old worker error"} : {result:{
-                label:data.text.includes("qimmat")?"NEG":"POS",
+                label:data.text==="MODEL_SKIP"?"INVALID":data.text.includes("qimmat")?"NEG":"POS",
                 confidence:0.8,status:"PREDICTED"
             }})
         }});
@@ -91,7 +91,7 @@ def rows(raw):
 
 def clear_expected(page):
     expect(page.locator("#report")).to_be_empty()
-    for selector in ("#auditQueue", "#export", "#weekly", "#corrections"):
+    for selector in ("#auditQueue", "#export", "#weekly", "#corrections", "#coverageExport"):
         expect(page.locator(selector)).to_have_count(0)
     expect(page.locator("#notice")).to_have_text(NOTICE)
 
@@ -138,7 +138,7 @@ def exercise(browser, url, baseline, source):
     page.on("pageerror", lambda e: errors.append(str(e)))
     first = valid_exports(page)
     page.evaluate("""() => {
-        window.oldTrendHandlers=["export","weekly","corrections"].map(k=>document.getElementById(k).onclick);
+        window.oldTrendHandlers=["export","weekly","corrections","coverageExport"].map(k=>document.getElementById(k)?.onclick).filter(Boolean);
         window.oldTrendDecision=document.querySelector('[data-decision="NEG"]').onclick;
     }""")
     page.locator("#comments").fill(B)
@@ -256,6 +256,95 @@ def exercise(browser, url, baseline, source):
     return first
 
 
+
+def scope_fixture(browser, url, baseline, source):
+    """Report coverage is separate from model predictions and legacy CSVs."""
+    page = page_for(browser, url, baseline, True, source)
+    reviews = [
+        ("2026-12-22", "Xizmat yaxshi lekin xizmat qimmat."),
+        ("2026-12-22", "Хизмат яхши лекин хизмат қиммат."),
+        ("2026-12-22", "narx 4,5 ming so‘m"),
+        ("2026-12-22", "Narx 3.5% oshdi"),
+        ("2026-12-22", "Yaxshi. " * 150 + "Narxi qimmat."),
+        ("2026-12-29", "ok. !"),
+        ("2026-12-29", "MODEL_SKIP"),
+        ("2026-12-22", "Yetkazish yaxshi emas"),
+        ("2026-12-22", "a" * 1200),
+        ("2026-12-29", "!!!!"),
+    ]
+    page.locator("#comments").fill("\n".join(date+" "+text for date,text in reviews))
+    click_report(page)
+    requests = page.evaluate("window.trendRequests")
+    expected = ["Xizmat yaxshi", "xizmat qimmat", "Хизмат яхши лекин хизмат қиммат",
+                "narx 4", "5 ming so‘m", "Narx 3", "5% oshdi"] + ["Yaxshi"]*150 + [
+                "MODEL_SKIP", "Yetkazish yaxshi emas", "a"*1200]
+    assert requests == expected, "segmentation changed unexpectedly"
+    old_fields = [download(page,"#export"), download(page,"#weekly")]
+    assert len(rows(old_fields[0])) == 159
+    assert len(rows(old_fields[1])) == 1 and rows(old_fields[1])[0]["week"]=="2026-12-21"
+    page.locator('[data-decision="POS"]').click()
+    old_fields.append(download(page,"#corrections"))
+    if baseline:
+        expect(page.locator("#coverageExport")).to_have_count(0)
+    else:
+        scope = page.locator("#inputScope")
+        expect(scope).to_contain_text("Jami 10 sharhdan 7 tasida baholangan qismlar bor; 3 tasi bahosiz.")
+        expect(scope).to_contain_text("1 ta sharh 1 200 UTF-16 kod birligida kesildi.")
+        expect(scope).to_contain_text("Baholangan qismlar: 159.")
+        expect(scope.locator("tbody tr").nth(0).locator("td")).to_have_text(
+            ["2026-12-21","7","7","0","1","159","0","0"])
+        expect(scope.locator("tbody tr").nth(1).locator("td")).to_have_text(
+            ["2026-12-28","3","0","3","0","0","1","1"])
+        data=rows(download(page,"#coverageExport"))
+        scored=[2,1,2,2,150,0,0,1,1,0]
+        assert len(data)==10
+        offset=0
+        for idx,(row,(date,text),count) in enumerate(zip(data,reviews,scored),1):
+            units=len(text.encode("utf-16-le"))//2
+            assert row=={
+                "source_row":str(idx), "date":date, "week":"2026-12-28" if date=="2026-12-29" else "2026-12-21",
+                "source_utf16_units":str(units),"prefix_utf16_units":str(min(units,1200)), "clipped_utf16_units":str(max(0,units-1200)),
+                "scored_fragments":str(count), "skipped_short_fragments":str(int(idx==6)),
+                "unscored_model_fragments":str(int(idx==7)), "first_scored_fragment":str(offset+1) if count else "",
+                "last_scored_fragment":str(offset+count) if count else "", "method":"weekly-fragments-v1",
+            }, row
+            offset+=count
+        page.select_option("#reviewMode","sample")
+        expect(scope).to_be_hidden()
+        page.select_option("#reviewMode","priority")
+        expect(scope).to_be_visible()
+        page.evaluate("window.oldCoverage=document.querySelector('#coverageExport').onclick")
+        # Actual CSV parser: blank physical line and quoted embedded newline;
+        # source_row uses parsed records, not physical line number.
+        choose_file(page,"scope.csv",'date,text\n2026-12-22,"Yaxshi.\nQimmat."\n\n2026-12-29,ok\n')
+        clear_expected(page)
+        assert page.evaluate("""() => {
+            let clicks=0;const old=HTMLAnchorElement.prototype.click;
+            HTMLAnchorElement.prototype.click=()=>clicks++;
+            try{window.oldCoverage()}finally{HTMLAnchorElement.prototype.click=old}
+            return clicks
+        }""")==0
+        click_report(page)
+        data=rows(download(page,"#coverageExport"))
+        assert [r["source_row"] for r in data]==["1","2"]
+        assert [r["scored_fragments"] for r in data]==["2","0"]
+        # Zero scored rows: no fake metrics or review/weekly exports, but
+        # the input coverage is still available.
+        page.locator("#comments").fill("2026-12-29 ok. !\n2026-12-29 MODEL_SKIP")
+        page.locator("#analyse").click()
+        expect(page.locator("#notice")).to_have_text("Tahlil uchun yetarli matn topilmadi")
+        expect(page.locator("#inputScope")).to_contain_text("2 tasi bahosiz")
+        for selector in ("#auditQueue","#export","#weekly","#corrections"):
+            expect(page.locator(selector)).to_have_count(0)
+        assert [r["scored_fragments"] for r in rows(download(page,"#coverageExport"))]==["0","0"]
+        # Length units are UTF-16, including supplementary characters.
+        page.locator("#comments").fill("2026-12-29 "+"😀"*601)
+        click_report(page)
+        row=rows(download(page,"#coverageExport"))[0]
+        assert [row[k] for k in ("source_utf16_units","prefix_utf16_units","clipped_utf16_units")]==["1202","1200","2"]
+    page.close()
+    return old_fields
+
 def actual_model(browser,url,baseline,source):
     page=page_for(browser,url,baseline,False,source)
     page.locator("#comments").fill(A+"\n"+B)
@@ -279,6 +368,7 @@ def main():
                     old=exercise(browser,url,True,source)
                     new=exercise(browser,url,False,source)
                     assert old==new
+                    assert scope_fixture(browser,url,True,source)==scope_fixture(browser,url,False,source)
                     assert actual_model(browser,url,True,source)==actual_model(browser,url,False,source)
                 finally:
                     browser.close()
